@@ -72,6 +72,8 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
       <li>Mulai Cepat adalah tes 1 klip langsung ke alat video, hasilnya lebih gampang meleset. Isi tokoh lengkap: nama, usia, pakaian, dan lampirkan lagi gambar reference-nya di alat video.</li>
       <li>Gambar &amp; Video: Buat Prompt Gambar dulu untuk Start Frame, lalu Buat Prompt Video untuk menggerakkannya.</li>
       <li>Format Viral: isi hook 1–2 detik pertama supaya penonton berhenti scroll.</li>
+      <li>Motion Control / Video to Video: lampirkan video gerakan aslinya di alat video, gerakannya diikuti persis, orangnya diganti tokoh kamu. Mainan Restorasi: tangan menemukan mainan lama berdebu, dibersihkan, jadi baru lagi.</li>
+      <li>Wajah Setengah / Split Face: pilih format itu di Mulai Cepat, Gambar &amp; Video, atau Format Viral, upload gambar 1 foto wanita dan gambar 2 foto pria, wajahnya belah tengah kiri wanita kanan pria.</li>
       <li>Suara &amp; Musik: pilih suara atau upload suara sendiri, isi SFX bila perlu.</li>
       <li>Rakit &amp; Tayang: urutan klip, subtitle, judul, caption, dan checklist posting.</li>
       <li>Cek &amp; Evaluasi: lampirkan video dan foto pembanding di Gemini, ikuti tutorial di menunya.</li>
@@ -214,6 +216,9 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
         <option>Miniatur / Diorama</option>
         <option>Jasa Klien / Iklan UMKM</option>
         <option>Perakitan / Build & Restorasi</option>
+        <option>Wajah Setengah / Split Face</option>
+        <option>Motion Control / Video to Video</option>
+        <option>Mainan Restorasi / Toy Restoration</option>
       </select>
       <div id="episodeBox" class="card" style="display:none;margin-top:10px">
         <b>Pengaturan Drama Berseri</b>
@@ -364,7 +369,10 @@ const formatEn = {
   "ASMR Visual / Satisfying": "Visual ASMR / Satisfying",
   "Miniatur / Diorama": "Miniature / Diorama",
   "Jasa Klien / Iklan UMKM": "Client Service / Small Business Ad",
-  "Perakitan / Build & Restorasi": "Assembly / Build & Restoration"
+  "Perakitan / Build & Restorasi": "Assembly / Build & Restoration",
+  "Wajah Setengah / Split Face": "Split Face Portrait",
+  "Motion Control / Video to Video": "Motion Control / Video to Video",
+  "Mainan Restorasi / Toy Restoration": "Toy Restoration"
 };
 
 const semuaFormat = [
@@ -388,10 +396,10 @@ const formatNonCerita = [
 ];
 
 const formatMenu = {
-  "Mulai Cepat": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "ASMR Visual / Satisfying", "Benda / Makanan Hidup", "Perakitan / Build & Restorasi", "Promosi Produk / Affiliate"],
+  "Mulai Cepat": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "ASMR Visual / Satisfying", "Benda / Makanan Hidup", "Perakitan / Build & Restorasi", "Promosi Produk / Affiliate", "Wajah Setengah / Split Face", "Motion Control / Video to Video", "Mainan Restorasi / Toy Restoration"],
   "Ide & Cerita": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "Podcast / Dialog 2 Orang", "Edukasi / Fakta Visual"],
-  "Gambar & Video": ["Film / Animasi Pendek", "Edukasi / Fakta Visual", "Benda / Makanan Hidup", "Miniatur / Diorama"],
-  "Format Viral": ["ASMR Visual / Satisfying", "Benda / Makanan Hidup", "Miniatur / Diorama", "Promosi Produk / Affiliate", "Jasa Klien / Iklan UMKM", "Perakitan / Build & Restorasi"],
+  "Gambar & Video": ["Film / Animasi Pendek", "Edukasi / Fakta Visual", "Benda / Makanan Hidup", "Miniatur / Diorama", "Wajah Setengah / Split Face", "Motion Control / Video to Video", "Mainan Restorasi / Toy Restoration"],
+  "Format Viral": ["ASMR Visual / Satisfying", "Benda / Makanan Hidup", "Miniatur / Diorama", "Promosi Produk / Affiliate", "Jasa Klien / Iklan UMKM", "Perakitan / Build & Restorasi", "Wajah Setengah / Split Face", "Motion Control / Video to Video", "Mainan Restorasi / Toy Restoration"],
   "Rakit & Tayang": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "Promosi Produk / Affiliate", "Jasa Klien / Iklan UMKM"]
 };
 
@@ -652,6 +660,7 @@ function terapkanMenu(m) {
   sinkronSuara();
   sinkronDurasi();
   validasi();
+  if (typeof simpanState === "function") simpanState();
 }
 
 function sinkronSuara() {
@@ -979,7 +988,9 @@ function saringTombol() {
   document.querySelectorAll("[data-salin]").forEach(b => {
     if (banyak) { b.style.display = "none"; return; }
     if (namaMenuAktif === "Gambar & Video") {
-      if (modeGV === "gambar") b.style.display = b.dataset.salin === $("alatGambar").value ? "" : "none";
+      const formatKhusus = ["Wajah Setengah / Split Face", "Motion Control / Video to Video", "Mainan Restorasi / Toy Restoration"].includes($("format").value);
+      if (formatKhusus) b.style.display = (b.dataset.salin === $("alatGambar").value || b.dataset.salin === $("alatVideoGV").value) ? "" : "none";
+      else if (modeGV === "gambar") b.style.display = b.dataset.salin === $("alatGambar").value ? "" : "none";
       else b.style.display = b.dataset.salin === $("alatVideoGV").value ? "" : "none";
     } else if (namaMenuAktif === "Mulai Cepat") {
       b.style.display = (b.dataset.salin === alat || b.dataset.salin === $("sempurna").value) ? "" : "none";
@@ -1030,6 +1041,41 @@ function buatPrompt() {
   const aktifGenre = genreTampil();
   const kamera = arahanKamera(aktifGenre);
   let teks = "";
+
+  if (fieldAktif("format") && $("format").value === "Motion Control / Video to Video") {
+    const berkasMC = selectedGambarFiles.slice(0, 3);
+    const infoMC = berkasMC.length
+      ? `Character reference images are attached in this exact order: ${berkasMC.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}.`
+      : "Attach the character reference image first; if none is attached, design one consistent original main character.";
+    tampilPrompt("Prompt Motion Control",
+      `MOTION CONTROL / VIDEO TO VIDEO\n${f} | ${$("rasio").value} | ${durasiKlip()} | ${$("gaya").value}\n\nUse the attached reference video as the motion source: copy its exact body movement, timing, gestures, camera movement, and framing frame by frame. Replace the person in the reference video with ${t}. ${infoMC} Keep the exact same face, age, hair, outfit, and body proportions for the whole clip; never change the face between frames. Setting: ${p}. One clear action only, following the reference motion exactly: ${a || "the same action as the reference video"}. ${d ? `Speaks in ${b} with clear lip sync: "${d}"` : "No dialogue unless the reference video has speech; mouth closed otherwise."} No extra people, no text, subtitles, logo, or watermark. ${konsistensiLock(!d)}`);
+    return;
+  }
+
+  if (fieldAktif("format") && $("format").value === "Mainan Restorasi / Toy Restoration") {
+    tampilPrompt("Prompt Mainan Restorasi",
+      `TOY RESTORATION\n${f} | ${$("rasio").value} | ${durasiKlip()} | hyperrealistic\n\nReal human hands find an old dusty toy in a barn or attic, matching "${f}". Seconds 0-2 the hands lift the toy and brush off the dust; seconds 2-4 the toy is cleaned and repaired step by step, one clear action at a time; the final seconds reveal the same toy clean, shiny, and working like new. Keep the exact same toy shape, colors, and size in every frame; never redesign it. ${a ? "Main action: " + a + ". " : ""}${hk ? "Opening hook: " + hk + ". " : ""}Satisfying cleaning and repair sounds, soft ambience, no dialogue, no background music. Locked-off static camera, no zoom, no camera shake. No face, no extra people, no text, subtitles, logo, or watermark. ${konsistensiLock(true)}`);
+    return;
+  }
+
+  if (fieldAktif("format") && $("format").value === "Wajah Setengah / Split Face") {
+    const berkasSF = selectedGambarFiles.slice(0, 2);
+    const infoSF = berkasSF.length >= 2
+      ? `Image 1 (${berkasSF[0].name}) is the woman, image 2 (${berkasSF[1].name}) is the man.`
+      : "Attach two reference photos: image 1 the woman, image 2 the man. If no photos are attached, design one original woman and one original man.";
+    const intiSF = `One front-facing portrait, head and shoulders, plain background, ${$("gaya").value} style. ${infoSF} The left half of the face is exactly the woman: her exact face, hair, skin tone, and makeup. The right half of the face is exactly the man: his exact face, hair, skin tone, and facial hair if any. Split the face vertically down the exact center of the nose, both halves aligned at the eyes, nose, and lips, blended seamlessly with no visible seam line. Keep both exact ages, do not beautify, do not change either face. Same lighting on both halves, sharp detail. No text, logo, or watermark.`;
+    if (nama === "Gambar & Video" && modeGV === "video") {
+      tampilPrompt("Prompt Video Wajah Setengah — " + $("alatVideoGV").value,
+        `PROMPT VIDEO — SPLIT FACE (${$("alatVideoGV").value})\n${f} | ${$("rasio").value} | ${durasiKlip()}\n\nAnimate the attached split-face portrait without changing either half. ${intiSF}\n\nOne clear action only: ${a || "the split-face person smiles gently and blinks naturally"}. ${d ? `Speaks in ${b} with clear lip sync: "${d}"` : "No dialogue, mouth closed, soft ambient sound only."} Locked-off static camera, no zoom, no camera shake. ${konsistensiLock(!d)}`);
+    } else if (nama === "Gambar & Video") {
+      tampilPrompt("Prompt Gambar Wajah Setengah — " + $("alatGambar").value,
+        `PROMPT GAMBAR — SPLIT FACE\n${f} | ${$("rasio").value}\n\nCreate ${intiSF}`);
+    } else {
+      tampilPrompt("Prompt Wajah Setengah",
+        `SPLIT FACE PORTRAIT\n${f} | ${$("rasio").value} | ${durasiKlip()}\n\nCreate ${intiSF}\n\nIf this becomes a video: one clear action only, ${a || "smiles gently and blinks naturally"}. ${d ? `Speaks in ${b} with clear lip sync: "${d}"` : "No dialogue, mouth closed."} Locked-off static camera, no zoom, no camera shake. ${konsistensiLock(!d)}`);
+    }
+    return;
+  }
 
   const characterLock = `Main character(s): ${t}. There may be one to three main characters; keep each one separate and recognizable. If character reference images are attached, match each exact face, hair, outfit, body proportions, relative heights, and distinctive features, in the same order as the attached images. If no character image is attached, first design consistent original main character(s) who fit "${f}" and the setting, each with a clear age, face, hair, outfit, body proportions, and distinctive features, then use those exact same characters in every part. Keep the exact age written for each character; never make a child into an adult or an adult into a child. Never change any face, hair, outfit, proportions, or relative heights, and never merge characters into one.`;
   const infoWaktu = w ? ` Time and lighting: ${w}.` : "";
@@ -1219,6 +1265,7 @@ $("btnPakaiKarakter").addEventListener("click", () => {
     const label = k.nama.trim() || ("Character " + (i + 1));
     el.value = detail.length ? label + " (" + detail.join(", ") + ")" : label;
   });
+  if (typeof simpanState === "function") simpanState();
   note.textContent = "Terisi dari Karakter ✓";
   note.style.display = "inline";
   setTimeout(() => { note.style.display = "none"; }, 2000);
