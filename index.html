@@ -33,6 +33,10 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
 .img-thumb-wrap img{width:96px;height:96px;object-fit:cover;border-radius:10px;display:block}
 .btn-del-img{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(17,17,17,.85);color:#f5f0e6;font-size:15px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .card{border:1px solid #555;border-radius:12px;padding:14px;margin-top:16px}
+#catatanPrompt{font-size:15px;line-height:1.55;padding:12px 14px}
+#catatanPrompt b{display:block;margin-bottom:6px}
+#catatanPrompt ol{margin:0;padding-left:20px}
+#catatanPrompt li{margin:2px 0}
 .preview-karakter{max-width:160px;border-radius:10px;margin-top:8px;display:none}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn-row-spaced{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
@@ -64,6 +68,8 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
       <li>Karakter: isi jumlah maksimal 6, nama, usia, gaya, dan foto wajah (wajib, supaya wajah konsisten), lalu Buat Prompt Karakter.</li>
       <li>Menu lain: isi judul film dulu, tombol Buat Prompt baru aktif.</li>
       <li>Isi kolom sesuai menu: gambar reference opsional (maksimal 3, kosongkan = AI membuatkan), tokoh, tempat, aksi, dialog pendek, bahasa dialog, rasio, durasi klip (bisa manual isi sendiri), gaya visual, format sesuai menu, genre cerita, alat video.</li>
+      <li>Alur hasil paling bagus: menu Karakter di Gemini/ChatGPT/Meta AI untuk character sheet, lalu Gambar &amp; Video Prompt Gambar untuk Start Frame, terakhir Prompt Video di Flow/Kling/Seedance untuk menggerakkannya.</li>
+      <li>Mulai Cepat adalah tes 1 klip langsung ke alat video, hasilnya lebih gampang meleset. Isi tokoh lengkap: nama, usia, pakaian, dan lampirkan lagi gambar reference-nya di alat video.</li>
       <li>Gambar &amp; Video: Buat Prompt Gambar dulu untuk Start Frame, lalu Buat Prompt Video untuk menggerakkannya.</li>
       <li>Format Viral: isi hook 1–2 detik pertama supaya penonton berhenti scroll.</li>
       <li>Suara &amp; Musik: pilih suara atau upload suara sendiri, isi SFX bila perlu.</li>
@@ -71,7 +77,8 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
       <li>Cek &amp; Evaluasi: lampirkan video dan foto pembanding di Gemini, ikuti tutorial di menunya.</li>
       <li>Klik Buat Prompt, layar berganti ke prompt bahasa Inggris.</li>
       <li>Klik Salin Prompt, tempel ke alat tujuan bersama gambar reference-nya bila ada. Wajah, pakaian, suara, dan tempat yang sama dipakai terus di semua klip.</li>
-      <li>Tombol ← Kembali untuk balik ke form, ↻ Refresh untuk mengulang dari awal.</li>
+      <li>Isian tersimpan otomatis di HP ini, keluar lalu masuk lagi tidak hilang. Tombol ↻ Refresh menghapus semua isian dan mengulang dari awal. Foto dan audio tetap dipilih ulang karena aturan browser.</li>
+      <li>Tombol ← Kembali untuk balik ke form.</li>
     </ol>
   </div>
 </header>
@@ -239,6 +246,9 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
         <option>Keluarga</option>
       </select>
     </div>
+    <div class="field" id="f-sempurna"><label for="sempurna">Sempurnakan prompt dulu di</label>
+      <select id="sempurna"><option>ChatGPT</option><option>Gemini</option><option>Meta AI</option><option value="tidak">Tidak, langsung alat video</option></select>
+    </div>
     <div class="field" id="f-alat"><label for="alat">Alat video</label>
       <select id="alat"><option>Flow</option><option>Veo</option><option>Kling</option><option>Hailuo</option><option>Runway</option><option>Seedance</option></select>
     </div>
@@ -275,6 +285,7 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
   <main id="layarPrompt" style="display:none">
     <button type="button" class="action" id="btnKembali">← Kembali</button>
     <h2 id="judulPrompt">Prompt</h2>
+    <div id="catatanPrompt" class="card" style="display:none;margin:10px 0"></div>
     <div id="promptLayar"></div>
     <div class="btn-row">
       <button type="button" class="action" data-salin="Flow">🎬 Salin Prompt Flow</button>
@@ -319,7 +330,7 @@ const fungsi = {
 };
 
 const fieldMenu = {
-  "Mulai Cepat": ["film","gambar","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","genre","alat"],
+  "Mulai Cepat": ["film","gambar","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","genre","sempurna","alat"],
   "Ide & Cerita": ["film","premis","gambar","tokoh","tempat","bahasa","rasio","durasi","gaya","format","genre"],
   "Karakter": [],
   "Dunia & Lokasi": ["film","tempat","waktu","rasio","gaya"],
@@ -469,7 +480,7 @@ function renderSekatTokoh() {
     label.textContent = "Tokoh " + i;
     const input = document.createElement("input");
     input.className = "tokoh-utama-input";
-    input.placeholder = "Nama dan pakaian tokoh " + i;
+    input.placeholder = "Nama, usia, pakaian tokoh " + i + " (contoh: Amel, 11 tahun, gaun putih)";
     input.value = lama[i - 1] || "";
     kotak.appendChild(label);
     kotak.appendChild(input);
@@ -533,7 +544,7 @@ const suaraKarakterPilihan =
   + '<option value="cheerful young boy voice">Anak laki-laki ceria</option>'
   + '<option value="cheerful young girl voice">Anak perempuan ceria</option>';
 
-const allFields = ["film","premis","gambar","tokoh","tempat","waktu","aksi","hook","dialog","bahasa","suara","sfx","rasio","durasi","shot","gaya","format","genre","alat"];
+const allFields = ["film","premis","gambar","tokoh","tempat","waktu","aksi","hook","dialog","bahasa","suara","sfx","rasio","durasi","shot","gaya","format","genre","sempurna","alat"];
 let menuAktif = menu[0];
 let namaMenuAktif = "";
 let previewSuaraUrl = "";
@@ -553,6 +564,7 @@ function adaIsian() {
 
 $("btnRefresh").addEventListener("click", () => {
   if (adaIsian() && !confirm("Hapus semua isian dan ulang dari awal?")) return;
+  try { localStorage.removeItem("mpb_v1_state"); } catch (e) {}
   location.reload();
 });
 
@@ -866,6 +878,16 @@ document.addEventListener("focusin", e => {
 
 function tampilPrompt(judul, teks) {
   $("judulPrompt").textContent = judul;
+  const catatan = $("catatanPrompt");
+  if (namaMenuAktif === "Mulai Cepat") {
+    const pilihanAI = $("sempurna").value;
+    catatan.innerHTML = pilihanAI === "tidak"
+      ? "<b>Panduan Mulai Cepat</b><ol><li>Salin prompt ini ke " + escapeHtml($("alat").value) + " bersama gambar reference-nya.</li><li>Generate videonya.</li></ol>"
+      : "<b>Panduan Mulai Cepat</b><ol><li>Sempurnakan dulu prompt ini di " + escapeHtml(pilihanAI) + " bersama gambar reference-nya.</li><li>Sesudah pas, salin prompt finalnya ke " + escapeHtml($("alat").value) + " bersama gambar yang sama.</li><li>Generate videonya.</li></ol>";
+    catatan.style.display = "block";
+  } else {
+    catatan.style.display = "none";
+  }
   const bagian = teks.split("\n\n----------------\n\n");
   $("promptLayar").innerHTML = bagian.map((b, i) => {
     let h = '<pre class="prompt-bagian">' + escapeHtml(b) + '</pre>';
@@ -888,8 +910,8 @@ function tampilPrompt(judul, teks) {
 
   document.querySelectorAll(".salin-bagian").forEach(btn => {
     btn.addEventListener("click", () => {
-      salinTeks(bagian[Number(btn.dataset.i)], btn);
       window.open(tujuan[btn.dataset.app], "_blank", "noopener");
+      salinTeks(bagian[Number(btn.dataset.i)], btn);
     });
   });
 
@@ -959,6 +981,8 @@ function saringTombol() {
     if (namaMenuAktif === "Gambar & Video") {
       if (modeGV === "gambar") b.style.display = b.dataset.salin === $("alatGambar").value ? "" : "none";
       else b.style.display = b.dataset.salin === $("alatVideoGV").value ? "" : "none";
+    } else if (namaMenuAktif === "Mulai Cepat") {
+      b.style.display = (b.dataset.salin === alat || b.dataset.salin === $("sempurna").value) ? "" : "none";
     } else if (menuVideo.includes(namaMenuAktif)) {
       b.style.display = b.dataset.salin === alat ? "" : "none";
     } else {
@@ -985,8 +1009,8 @@ $("btnPromptVideo").addEventListener("click", () => {
 document.querySelectorAll("[data-salin]").forEach(b => {
   b.addEventListener("click", () => {
     const teks = [...document.querySelectorAll(".prompt-bagian")].map(p => p.textContent).join("\n\n");
-    salinTeks(teks, b);
     window.open(tujuan[b.dataset.salin], "_blank", "noopener");
+    salinTeks(teks, b);
   });
 });
 
@@ -1007,7 +1031,7 @@ function buatPrompt() {
   const kamera = arahanKamera(aktifGenre);
   let teks = "";
 
-  const characterLock = `Main character(s): ${t}. There may be one to three main characters; keep each one separate and recognizable. If character reference images are attached, match each exact face, hair, outfit, body proportions, relative heights, and distinctive features, in the same order as the attached images. If no character image is attached, first design consistent original main character(s) who fit "${f}" and the setting, each with a clear age, face, hair, outfit, body proportions, and distinctive features, then use those exact same characters in every part. Never change any face, hair, outfit, proportions, or relative heights, and never merge characters into one.`;
+  const characterLock = `Main character(s): ${t}. There may be one to three main characters; keep each one separate and recognizable. If character reference images are attached, match each exact face, hair, outfit, body proportions, relative heights, and distinctive features, in the same order as the attached images. If no character image is attached, first design consistent original main character(s) who fit "${f}" and the setting, each with a clear age, face, hair, outfit, body proportions, and distinctive features, then use those exact same characters in every part. Keep the exact age written for each character; never make a child into an adult or an adult into a child. Never change any face, hair, outfit, proportions, or relative heights, and never merge characters into one.`;
   const infoWaktu = w ? ` Time and lighting: ${w}.` : "";
   const settingLock = `Setting: ${p}.${infoWaktu} If the setting details are incomplete, design the place, props, color palette, lighting, and ambience to fit "${f}", then keep them identical in every scene.`;
 
@@ -1027,7 +1051,7 @@ function buatPrompt() {
   } else if (nama === "Rakit & Tayang") {
     const berkasGambar = selectedGambarFiles.slice(0, 3);
     const infoGambar = berkasGambar.length
-      ? `Character reference images are attached in this exact order: ${berkasGambar.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}. Match each exact face, hair, outfit, and distinctive features in every clip, and attach those same images again in the same order when generating each clip.`
+      ? `Character reference images are attached in this exact order: ${berkasGambar.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}. The person in image 1 is the main character: keep that exact same person, exact same age, face, hair, outfit, body proportions, and distinctive features for the whole clip. Never replace them with a different person, never make them older or younger.`
       : `No character image is attached, so first create the character image yourself from the character lock below, then reuse that exact same character in every clip.`;
     teks = `Create a complete production, assembly, and publishing package for "${f}". Format: ${namaFormatEn()}.${aktifGenre ? " Genre: " + namaGenreEn() + "." : ""} Video tool: ${$("alat").value}. Ratio: ${$("rasio").value}. Clip duration: ${durasiKlip()} per clip. Do not assume that a character image or video clips already exist; if they are not attached, create everything needed from the beginning, and if clips are attached, use those clips.\n\n1. CHARACTER IMAGE AND LOCK\n${infoGambar}\n${characterLock} Include one ready-to-use English character sheet image prompt: front full body down to the shoes, side view, back view, face close-up, and three expressions, same outfit in every pose, normal proportions, plain bright background, no text, labels, logo, or watermark. Also include one Start Frame image prompt: one front full-body pose down to the shoes in the setting, as the opening image of the first clip.\n\n2. WORLD LOCK\n${settingLock}\n\n3. DIALOGUE AND VOICE\nChoose one fitting visual style and one fixed voice per speaking character that match "${f}"${aktifGenre ? " (" + namaGenreEn() + ")" : ""}. Keep each clip to at most one short, natural dialogue line (no more than 12 words) with clear lip sync, or silence with natural ambience where appropriate. Every non-speaking character stays silent with mouths closed.\n\n4. CLIP PROMPTS\n${infoEpisode() ? infoEpisode().trim() + " " : ""}Break the story into short clips in story order. For every clip, write one ready-to-use English video prompt for ${$("alat").value}: ${$("rasio").value}, ${durasiKlip()}, consistent visual style matching "${f}", the same main character description and outfit, the same setting, one clear action, clear lip sync for the speaker, ${kamera.toLowerCase()} and no text, subtitles, logo, or watermark.\n\n5. ASSEMBLY AND PUBLISHING\nThen give the final clip order, subtitle text for every clip, one strong posting title, one caption, and a posting checklist covering clip order, subtitle spelling, clean final frames, cover image, title, and caption. Keep all instructions in English; match any spoken dialogue language to the story. ${konsistensiLock(false)}`;
   } else if (nama === "Cek & Evaluasi") {
@@ -1114,7 +1138,7 @@ function buatPrompt() {
     const berkasGambarVideo = fieldAktif("gambar") ? selectedGambarFiles.slice(0, 3) : [];
     const nTokoh = fieldAktif("tokoh") ? (Number($("jumlahTokoh").value) || 1) : 1;
     const infoGambarVideo = berkasGambarVideo.length
-      ? `Character reference images are attached in this exact order: ${berkasGambarVideo.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}. Match each exact face, hair, outfit, body proportions, relative heights, and distinctive features, and attach those same images again in the same order for every following clip.`
+      ? `Character reference images are attached in this exact order: ${berkasGambarVideo.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}. The person in image 1 is the main character: keep that exact same person, exact same age, face, hair, outfit, body proportions, and distinctive features for the whole clip. Never replace them with a different person, never make them older or younger.`
       : (nTokoh > 1
         ? `No character image is attached; design ${nTokoh} consistent original main characters from the character lock below and reuse those exact same characters, outfits, and setting in every following clip without redesigning them.`
         : `No character image is attached; design one consistent original main character from the character lock below and reuse that exact same character, outfit, and setting in every following clip without redesigning them.`);
@@ -1200,6 +1224,61 @@ $("btnPakaiKarakter").addEventListener("click", () => {
   setTimeout(() => { note.style.display = "none"; }, 2000);
 });
 
+const STORAGE_KEY = "mpb_v1_state";
+const savedFieldIds = ["film","premis","tempat","waktu","aksi","hook","dialog","bahasa","suara","sfx","rasio","durasi","durasiManual","shot","gaya","format","nomorEpisode","jumlahScene","ringkasanSebelumnya","genre","sempurna","alat","alatGambar","alatVideoGV","jumlahTokoh","jumlah"];
+
+function simpanState() {
+  try {
+    const fields = {};
+    savedFieldIds.forEach(id => { const el = $(id); if (el) fields[id] = el.value; });
+    const tokohList = [...document.querySelectorAll(".tokoh-utama-input")].map(x => x.value);
+    simpanKarakterSaatIni();
+    const karakterClean = karakterData.map(k => ({ nama: k.nama || "", usia: k.usia || "", kostum: k.kostum || "", suara: k.suara || "", gaya: k.gaya || "Photorealistic" }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ menu: menuAktif, fields, tokohList, karakterClean }));
+  } catch (e) {}
+}
+
+function muatState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (!data || typeof data !== "object") return;
+    if (data.fields) {
+      if (data.fields.jumlahTokoh) { $("jumlahTokoh").value = data.fields.jumlahTokoh; renderSekatTokoh(); }
+      if (Array.isArray(data.karakterClean)) {
+        data.karakterClean.slice(0, 6).forEach((k, i) => {
+          karakterData[i].nama = k.nama || ""; karakterData[i].usia = k.usia || "";
+          karakterData[i].kostum = k.kostum || ""; karakterData[i].suara = k.suara || "";
+          karakterData[i].gaya = k.gaya || "Photorealistic";
+        });
+      }
+      savedFieldIds.forEach(id => {
+        const el = $(id);
+        if (!el || data.fields[id] === undefined) return;
+        if (id === "format") {
+          if ([...el.options].some(o => o.value === data.fields[id])) el.value = data.fields[id];
+        } else el.value = data.fields[id];
+      });
+      if ($("jumlah").value) buatSekat();
+    }
+    if (Array.isArray(data.tokohList)) {
+      document.querySelectorAll(".tokoh-utama-input").forEach((el, i) => {
+        if (data.tokohList[i] !== undefined) el.value = data.tokohList[i];
+      });
+    }
+    if (data.menu) {
+      const btn = [...document.querySelectorAll("nav button")].find(b => b.textContent === data.menu);
+      if (btn) pilihMenu(data.menu, btn);
+      if (data.fields && data.fields.format && [...$("format").options].some(o => o.value === data.fields.format)) $("format").value = data.fields.format;
+    }
+    sinkronFormatGenre(); sinkronSuara(); sinkronDurasi(); validasi();
+  } catch (e) {}
+}
+
+document.addEventListener("input", e => { if (e.target.matches("input, select")) simpanState(); });
+document.addEventListener("change", e => { if (e.target.matches("input, select")) simpanState(); });
+muatState();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 </body>
