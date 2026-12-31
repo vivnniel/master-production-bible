@@ -77,6 +77,7 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
 
   <main id="layarForm">
     <h2 id="judul"></h2>
+    <div id="subJudulMenu" style="opacity:.78;font-size:13.5px;margin:-8px 0 12px;line-height:1.45;display:none"></div>
 
     <div id="karakterBox" style="display:none">
       <label for="jumlah">Jumlah karakter (maksimal 6)</label>
@@ -222,6 +223,32 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
       <select id="alat"><option>Flow</option><option>Veo</option><option>Kling</option><option>Hailuo</option><option>Runway</option><option>Seedance</option></select>
     </div>
 
+    <div id="gvActionBox" style="display:none;margin-top:16px">
+      <div class="card" style="margin-top:10px">
+        <b>🖼️ Prompt Gambar (Start Frame)</b>
+        <label for="alatGambar">Alat gambar</label>
+        <select id="alatGambar">
+          <option value="Gemini">Gemini</option>
+          <option value="ChatGPT">ChatGPT</option>
+          <option value="Meta AI">Meta AI</option>
+        </select>
+        <button type="button" class="action" id="btnPromptGambar" disabled>Buat Prompt Gambar</button>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <b>🎬 Prompt Video (Image to Video)</b>
+        <label for="alatVideoGV">Alat video</label>
+        <select id="alatVideoGV">
+          <option value="Flow">Flow</option>
+          <option value="Veo">Veo</option>
+          <option value="Kling">Kling</option>
+          <option value="Hailuo">Hailuo</option>
+          <option value="Runway">Runway</option>
+          <option value="Seedance">Seedance</option>
+        </select>
+        <button type="button" class="action" id="btnPromptVideo" disabled>Buat Prompt Video</button>
+      </div>
+    </div>
+
     <button type="button" class="action" id="btnPrompt" disabled>Buat Prompt</button>
   </main>
 
@@ -279,7 +306,7 @@ const fieldMenu = {
   "Adegan": ["film","gambar","tokoh","tempat","waktu","aksi","dialog","bahasa","suara","rasio","durasi","shot","gaya","format","genre","alat"],
   "Gambar & Video": ["film","gambar","tokoh","tempat","waktu","aksi","dialog","bahasa","suara","rasio","durasi","shot","gaya","format","genre","alat"],
   "Suara & Musik": ["film","tokoh","dialog","bahasa","suara","sfx","durasi"],
-  "Format Viral": ["film","gambar","tokoh","tempat","hook","dialog","bahasa","rasio","durasi","gaya","format","alat"],
+  "Format Viral": ["film","gambar","hook","format","rasio","durasi","gaya","alat"],
   "Rakit & Tayang": ["film","gambar","rasio","durasi","format","genre","alat"],
   "Cek & Evaluasi": ["film","tokoh"]
 };
@@ -548,13 +575,27 @@ function terapkanMenu(m) {
   menuAktif = m;
   namaMenuAktif = getNamaMenu(m);
   $("judul").textContent = m;
+  const subMenu = {
+    "Gambar & Video": "Prompt gambar dan video dibuat terpisah",
+    "Format Viral": "Video Pendek: hook cepat, aksi, ending bersih."
+  };
+  const subEl = $("subJudulMenu");
+  if (subMenu[namaMenuAktif]) {
+    subEl.textContent = subMenu[namaMenuAktif];
+    subEl.style.display = "block";
+  } else {
+    subEl.textContent = "";
+    subEl.style.display = "none";
+  }
   $("karakterBox").style.display = namaMenuAktif === "Karakter" ? "block" : "none";
   $("tutorialCek").style.display = namaMenuAktif === "Cek & Evaluasi" ? "block" : "none";
-  $("btnPrompt").style.display = namaMenuAktif === "Karakter" ? "none" : "";
+  const isGV = namaMenuAktif === "Gambar & Video";
+  $("gvActionBox").style.display = isGV ? "block" : "none";
+  $("btnPrompt").style.display = (namaMenuAktif === "Karakter" || isGV) ? "none" : "";
 
   const tampil = fieldMenu[namaMenuAktif] || [];
   allFields.forEach(f => {
-    $("f-" + f).style.display = tampil.includes(f) ? "block" : "none";
+    $("f-" + f).style.display = (tampil.includes(f) && !(isGV && f === "alat")) ? "block" : "none";
   });
   $("rowRasioDurasi").style.display = (tampil.includes("rasio") || tampil.includes("durasi")) ? "grid" : "none";
   isiFormat();
@@ -574,7 +615,10 @@ function sinkronSuara() {
 }
 
 function validasi() {
-  $("btnPrompt").disabled = $("film").value.trim().length === 0;
+  const kosong = $("film").value.trim().length === 0;
+  $("btnPrompt").disabled = kosong;
+  $("btnPromptGambar").disabled = kosong;
+  $("btnPromptVideo").disabled = kosong;
 }
 $("film").addEventListener("input", validasi);
 $("format").addEventListener("change", sinkronFormatGenre);
@@ -780,11 +824,18 @@ function tampilPrompt(judul, teks) {
   $("promptLayar").innerHTML = bagian.map((b, i) => {
     let h = '<pre class="prompt-bagian">' + escapeHtml(b) + '</pre>';
     if (bagian.length > 1) {
-      h += '<div class="btn-row-spaced">'
-        + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="Gemini">✦ Salin Prompt Gemini</button>'
-        + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="ChatGPT">◎ Salin Prompt ChatGPT</button>'
-        + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="Meta AI">∞ Salin Prompt Meta AI</button>'
-        + '</div>';
+      if (namaMenuAktif === "Gambar & Video" && i === 1) {
+        const alatDipilih = $("alat").value;
+        h += '<div class="btn-row-spaced">'
+          + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="' + escapeHtml(alatDipilih) + '">🎬 Salin Prompt ' + escapeHtml(alatDipilih) + '</button>'
+          + '</div>';
+      } else {
+        h += '<div class="btn-row-spaced">'
+          + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="Gemini">✦ Salin Prompt Gemini</button>'
+          + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="ChatGPT">◎ Salin Prompt ChatGPT</button>'
+          + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="Meta AI">∞ Salin Prompt Meta AI</button>'
+          + '</div>';
+      }
     }
     return h;
   }).join("");
@@ -851,16 +902,39 @@ function salinTeks(teks, btn) {
   }
 }
 
+let modeGV = "video";
+
 function saringTombol() {
-  const menuVideo = ["Mulai Cepat", "Adegan", "Gambar & Video", "Format Viral"];
+  const menuVideo = ["Mulai Cepat", "Adegan", "Format Viral"];
   const alat = $("alat").value;
   const banyak = document.querySelectorAll(".prompt-bagian").length > 1;
   document.querySelectorAll("[data-salin]").forEach(b => {
     if (banyak) { b.style.display = "none"; return; }
-    if (menuVideo.includes(namaMenuAktif)) b.style.display = b.dataset.salin === alat ? "" : "none";
-    else b.style.display = ["Gemini", "ChatGPT", "Meta AI"].includes(b.dataset.salin) ? "" : "none";
+    if (namaMenuAktif === "Gambar & Video") {
+      if (modeGV === "gambar") b.style.display = b.dataset.salin === $("alatGambar").value ? "" : "none";
+      else b.style.display = b.dataset.salin === $("alatVideoGV").value ? "" : "none";
+    } else if (menuVideo.includes(namaMenuAktif)) {
+      b.style.display = b.dataset.salin === alat ? "" : "none";
+    } else {
+      b.style.display = ["Gemini", "ChatGPT", "Meta AI"].includes(b.dataset.salin) ? "" : "none";
+    }
   });
 }
+
+$("alatVideoGV").addEventListener("change", () => {
+  $("alat").value = $("alatVideoGV").value;
+});
+$("alat").addEventListener("change", () => {
+  $("alatVideoGV").value = $("alat").value;
+});
+$("btnPromptGambar").addEventListener("click", () => {
+  modeGV = "gambar";
+  buatPrompt();
+});
+$("btnPromptVideo").addEventListener("click", () => {
+  modeGV = "video";
+  buatPrompt();
+});
 
 document.querySelectorAll("[data-salin]").forEach(b => {
   b.addEventListener("click", () => {
@@ -912,6 +986,65 @@ function buatPrompt() {
     teks = `Create a complete production, assembly, and publishing package for "${f}". Format: ${namaFormatEn()}.${aktifGenre ? " Genre: " + namaGenreEn() + "." : ""} Video tool: ${$("alat").value}. Ratio: ${$("rasio").value}. Clip duration: ${durasiKlip()} per clip. Do not assume that a character image or video clips already exist; if they are not attached, create everything needed from the beginning, and if clips are attached, use those clips.\n\n1. CHARACTER IMAGE AND LOCK\n${infoGambar}\n${characterLock} Include one ready-to-use English character sheet image prompt: front full body down to the shoes, side view, back view, face close-up, and three expressions, same outfit in every pose, normal proportions, plain bright background, no text, labels, logo, or watermark. Also include one Start Frame image prompt: one front full-body pose down to the shoes in the setting, as the opening image of the first clip.\n\n2. WORLD LOCK\n${settingLock}\n\n3. DIALOGUE AND VOICE\nChoose one fitting visual style and one fixed voice per speaking character that match "${f}"${aktifGenre ? " (" + namaGenreEn() + ")" : ""}. Keep each clip to at most one short, natural dialogue line (no more than 12 words) with clear lip sync, or silence with natural ambience where appropriate. Every non-speaking character stays silent with mouths closed.\n\n4. CLIP PROMPTS\nBreak the story into short clips in story order. For every clip, write one ready-to-use English video prompt for ${$("alat").value}: ${$("rasio").value}, ${durasiKlip()}, consistent visual style matching "${f}", the same main character description and outfit, the same setting, one clear action, clear lip sync for the speaker, ${kamera.toLowerCase()} and no text, subtitles, logo, or watermark.\n\n5. ASSEMBLY AND PUBLISHING\nThen give the final clip order, subtitle text for every clip, one strong posting title, one caption, and a posting checklist covering clip order, subtitle spelling, clean final frames, cover image, title, and caption. Keep all instructions in English; match any spoken dialogue language to the story. ${konsistensiLock(false)}`;
   } else if (nama === "Cek & Evaluasi") {
     teks = `Check and evaluate the attached video for "${f}" with ${t}. Watch the whole clip before judging.\n\n1. CHARACTER CONSISTENCY\nIf a face photo or character sheet is attached, compare the face, hair, outfit, body proportions, and distinctive features in the video against it frame by frame. If no reference is attached, judge consistency inside the video itself and describe the main character from the clearest frame: age, face, hair, outfit, and distinctive features.\n\n2. PERFORMANCE AND CONTINUITY\nCheck lip sync against every spoken word, whether only one character speaks at a time, whether supporting characters stay silent with mouths closed, the action, props, location, lighting, camera movement, and whether the clip connects cleanly with the previous scene. Check the final frame: it must be clean, with no subtitles, random text, logo, or watermark.\n\n3. VERDICT AND FIX\nGive a clear verdict for this clip: pass, or redo. List every problem you found in simple words. If the clip fails, write one corrected, complete, ready-to-use English video prompt for this clip only, repeating the full main character description, outfit, setting, one action, the original dialogue in its original language, clear lip sync, locked-off static camera, no zoom, and no text, subtitles, logo, or watermark. Do not ask to redo clips that already pass. Keep all instructions in English. ${konsistensiLock(false)}`;
+  } else if (nama === "Gambar & Video") {
+    const rasio = $("rasio").value;
+    const durasi = durasiKlip();
+    const gaya = $("gaya").value;
+    const alat = $("alat").value;
+    const nTokoh = Number($("jumlahTokoh").value) || 1;
+    const berkasGV = selectedGambarFiles.slice(0, 3);
+    const infoGambarGV = berkasGV.length
+      ? `Character reference images are attached in this exact order: ${berkasGV.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}. Match each exact face, hair, outfit, body proportions, relative heights, and distinctive features.`
+      : (nTokoh > 1
+        ? `No character image is attached; design ${nTokoh} consistent original main characters matching "${f}" and keep those exact designs.`
+        : `No character image is attached; design one consistent original main character matching "${f}" and keep that exact design.`);
+    const heningGV = $("suara").value === "none";
+    const aksiDefaultGV = nTokoh > 1 ? "the main characters stand still and look at the camera" : "the main character stands still and looks at the camera";
+    let dialogGV = "";
+    if (heningGV) {
+      dialogGV = `No dialogue, no speech; every character stays silent with mouths closed, with only natural ambient sound.`;
+    } else {
+      const infoSuaraGV = deskripsiSuara() ? `, voice: ${deskripsiSuara()}` : ", with one fixed voice that fits the character";
+      dialogGV = d
+        ? `Only ${t} speaks in ${b}${infoSuaraGV}, with clear lip sync matching every word: "${d}" Every other character stays silent with mouths closed.`
+        : `Only ${t} speaks one short, natural line in ${b}${infoSuaraGV}, with clear lip sync matching every word (choose a fitting line, no more than 12 words). Every other character stays silent with mouths closed.`;
+    }
+    const promptGambar = `PROMPT 1 — GAMBAR / START FRAME (TEXT TO IMAGE)\n${f} | Format: ${namaFormatEn()}${aktifGenre ? " | Genre: " + namaGenreEn() : ""}\n\n`
+      + `Create one clean opening Start Frame image in ${rasio} ratio, ${gaya} style. ${infoGambarGV}\n\n`
+      + `${characterLock}\n\n${settingLock}\n\n`
+      + `Composition: ${kamera.replace("locked-off static camera, no zoom, no camera shake.", "").replace("no shaky cam, no random zooms.", "").trim() || "clear centered full-body framing."} Full clarity, normal head and body proportions, clean background matching the setting, ready to be used as the exact first frame of an image-to-video clip. No text, subtitles, logo, or watermark.`;
+    const promptVideo = `PROMPT 2 — VIDEO (IMAGE TO VIDEO — ${alat})\n${f} | ${rasio} | ${durasi} | ${gaya}\n\n`
+      + `Animate the attached Start Frame from Prompt 1 without redesigning the face, hair, outfit, props, lighting, or background. One clear action only: ${a || aksiDefaultGV}. Do not add extra actions, do not distort faces or hands, and keep proportions stable.\n\n`
+      + `${dialogGV}\n\n`
+      + `${kamera} No extra people, no text, subtitles, logo, or watermark. ${konsistensiLock(heningGV)}`;
+    if (modeGV === "gambar") {
+      tampilPrompt("Prompt Gambar (Start Frame) — " + $("alatGambar").value, promptGambar);
+      return;
+    }
+    const alatDipakai = $("alatVideoGV").value;
+    tampilPrompt("Prompt Video — " + alatDipakai, promptVideo.replace("IMAGE TO VIDEO — " + alat, "IMAGE TO VIDEO — " + alatDipakai));
+    return;
+  } else if (nama === "Format Viral") {
+    const rasio = $("rasio").value;
+    const durasi = durasiKlip();
+    const gaya = $("gaya").value;
+    const alat = $("alat").value;
+    const nTokoh = Number($("jumlahTokoh").value) || 1;
+    const berkasViral = selectedGambarFiles.slice(0, 3);
+    const infoGambarViral = berkasViral.length
+      ? `Reference images attached in order: ${berkasViral.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}. Match exact appearance and props.`
+      : `No reference image attached; design crisp, scroll-stopping original visuals matching "${f}" and keep them consistent throughout the clip.`;
+    const hookText = hk ? hk : "an immediate eye-catching motion, reveal, or close-up visual surprise fitting the format";
+    const dialogViral = `Keep audio crisp with natural satisfying SFX and ambience fitting ${namaFormatEn()} (no long dialogue or voiceover clutter).`;
+    teks = `Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n`
+      + `${infoGambarViral}\n\n`
+      + `Subject & environment: Design the main subject, product, or object and a clean, high-contrast background that fit "${f}" (${namaFormatEn()}). Keep them identical throughout the clip.\n\n`
+      + `SHORT-FORM VIRAL BEAT STRUCTURE:\n`
+      + `- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n`
+      + `- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n`
+      + `- ENDING / LOOP: Finish on a clean, crisp final frame suitable for seamless replay or looping.\n\n`
+      + `AUDIO: ${dialogViral}\n\n`
+      + `Stable dynamic framing, crisp focus, high visual contrast, no shaky cam, no random text, subtitles, logo, or watermark. ${konsistensiLock(false)}`;
   } else {
     const menuEn = { "Mulai Cepat": "Quick Start", "Adegan": "Scene", "Gambar & Video": "Image & Video", "Format Viral": "Viral Format" };
     const barisInfo = [`${menuEn[nama] || nama} — ${f}`];
@@ -988,7 +1121,7 @@ $("btnKarakter").addEventListener("click", () => {
 });
 
 const STORAGE_KEY = "mpb_v1_state";
-const savedFieldIds = ["film","tempat","waktu","aksi","hook","dialog","bahasa","suara","sfx","rasio","durasi","durasiManual","shot","gaya","format","genre","alat","jumlahTokoh","jumlah"];
+const savedFieldIds = ["film","tempat","waktu","aksi","hook","dialog","bahasa","suara","sfx","rasio","durasi","durasiManual","shot","gaya","format","genre","alat","alatGambar","alatVideoGV","jumlahTokoh","jumlah"];
 
 function simpanState() {
   try {
