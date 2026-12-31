@@ -61,10 +61,14 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
     <b>Panduan Penggunaan</b>
     <ol>
       <li>Pilih menu di atas, misalnya Mulai Cepat atau Karakter.</li>
-      <li>Karakter: isi jumlah maksimal 6, nama, usia, gaya, dan foto wajah (opsional — kosongkan jika ingin membuat karakter original dari nol), lalu Buat Prompt Karakter.</li>
+      <li>Karakter: isi jumlah maksimal 6, nama, usia, gaya, dan foto wajah (wajib, supaya wajah konsisten), lalu Buat Prompt Karakter.</li>
       <li>Menu lain: isi judul film dulu, tombol Buat Prompt baru aktif.</li>
       <li>Isi kolom sesuai menu: gambar reference opsional (maksimal 3, kosongkan = AI membuatkan), tokoh, tempat, aksi, dialog pendek, bahasa dialog, rasio, durasi klip (bisa manual isi sendiri), gaya visual, format sesuai menu, genre cerita, alat video.</li>
-      <li>Suara &amp; Musik: pilih suara atau upload suara sendiri.</li>
+      <li>Gambar &amp; Video: Buat Prompt Gambar dulu untuk Start Frame, lalu Buat Prompt Video untuk menggerakkannya.</li>
+      <li>Format Viral: isi hook 1–2 detik pertama supaya penonton berhenti scroll.</li>
+      <li>Suara &amp; Musik: pilih suara atau upload suara sendiri, isi SFX bila perlu.</li>
+      <li>Rakit &amp; Tayang: urutan klip, subtitle, judul, caption, dan checklist posting.</li>
+      <li>Cek &amp; Evaluasi: lampirkan video dan foto pembanding di Gemini, ikuti tutorial di menunya.</li>
       <li>Klik Buat Prompt, layar berganti ke prompt bahasa Inggris.</li>
       <li>Klik Salin Prompt, tempel ke alat tujuan bersama gambar reference-nya bila ada. Wajah, pakaian, suara, dan tempat yang sama dipakai terus di semua klip.</li>
       <li>Tombol ← Kembali untuk balik ke form, ↻ Refresh untuk mengulang dari awal.</li>
@@ -212,12 +216,8 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
             <input id="nomorEpisode" type="number" min="1" max="99" step="1" value="1">
           </div>
           <div>
-            <label for="jumlahScene" style="margin-top:6px">Jumlah Scene (maks 3)</label>
-            <select id="jumlahScene">
-              <option value="1">1 scene</option>
-              <option value="2">2 scene</option>
-              <option value="3" selected>3 scene</option>
-            </select>
+            <label for="jumlahScene" style="margin-top:6px">Jumlah Scene</label>
+            <input id="jumlahScene" type="number" min="1" max="20" step="1" value="3">
           </div>
         </div>
         <label for="ringkasanSebelumnya">Ringkasan episode sebelumnya (opsional)</label>
@@ -319,14 +319,14 @@ const fungsi = {
 };
 
 const fieldMenu = {
-  "Mulai Cepat": ["film","gambar","tokoh","tempat","waktu","aksi","dialog","bahasa","suara","rasio","durasi","shot","gaya","format","genre","alat"],
-  "Ide & Cerita": ["film","premis","tokoh","tempat","bahasa","rasio","durasi","gaya","format","genre"],
+  "Mulai Cepat": ["film","gambar","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","genre","alat"],
+  "Ide & Cerita": ["film","premis","gambar","tokoh","tempat","bahasa","rasio","durasi","gaya","format","genre"],
   "Karakter": [],
   "Dunia & Lokasi": ["film","tempat","waktu","rasio","gaya"],
-  "Adegan": ["film","gambar","tokoh","tempat","waktu","aksi","dialog","bahasa","suara","rasio","durasi","shot","gaya","format","genre","alat"],
+  "Adegan": ["film","gambar","tokoh","tempat","waktu","aksi","dialog","bahasa","suara","rasio","durasi","shot","gaya","genre","alat"],
   "Gambar & Video": ["film","gambar","tokoh","tempat","waktu","aksi","dialog","bahasa","suara","rasio","durasi","shot","gaya","format","genre","alat"],
   "Suara & Musik": ["film","tokoh","dialog","bahasa","suara","sfx","durasi"],
-  "Format Viral": ["film","gambar","hook","format","rasio","durasi","gaya","alat"],
+  "Format Viral": ["film","gambar","tokoh","tempat","hook","dialog","bahasa","rasio","durasi","gaya","format","alat"],
   "Rakit & Tayang": ["film","gambar","rasio","durasi","format","genre","alat"],
   "Cek & Evaluasi": ["film","tokoh"]
 };
@@ -378,11 +378,10 @@ const formatNonCerita = [
 
 const formatMenu = {
   "Mulai Cepat": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "ASMR Visual / Satisfying", "Benda / Makanan Hidup", "Perakitan / Build & Restorasi", "Promosi Produk / Affiliate"],
-  "Ide & Cerita": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "Podcast / Dialog 2 Orang", "Edukasi / Fakta Visual", "Benda / Makanan Hidup", "Miniatur / Diorama"],
-  "Adegan": semuaFormat,
-  "Gambar & Video": semuaFormat,
+  "Ide & Cerita": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "Podcast / Dialog 2 Orang", "Edukasi / Fakta Visual"],
+  "Gambar & Video": ["Film / Animasi Pendek", "Edukasi / Fakta Visual", "Benda / Makanan Hidup", "Miniatur / Diorama"],
   "Format Viral": ["ASMR Visual / Satisfying", "Benda / Makanan Hidup", "Miniatur / Diorama", "Promosi Produk / Affiliate", "Jasa Klien / Iklan UMKM", "Perakitan / Build & Restorasi"],
-  "Rakit & Tayang": semuaFormat
+  "Rakit & Tayang": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "Promosi Produk / Affiliate", "Jasa Klien / Iklan UMKM"]
 };
 
 function genreTampil() {
@@ -497,9 +496,6 @@ function arahanKamera(aktifGenre) {
     if (shotVal === "closeup") return "Close-up shot focusing on the face and clear expressions, locked-off static camera, no zoom, no camera shake.";
     if (shotVal === "follow") return "Stable cinematic camera following the action smoothly, no shaky cam, no random zooms.";
   }
-  if (aktifGenre && $("genre").value === "Aksi / Laga") {
-    return "Stable cinematic camera following the action smoothly, no shaky cam, no random zooms.";
-  }
   return "Locked-off static camera, no zoom, no camera shake.";
 }
 
@@ -557,7 +553,6 @@ function adaIsian() {
 
 $("btnRefresh").addEventListener("click", () => {
   if (adaIsian() && !confirm("Hapus semua isian dan ulang dari awal?")) return;
-  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
   location.reload();
 });
 
@@ -769,6 +764,11 @@ function simpanKarakterSaatIni() {
   });
 }
 
+function validasiKarakter() {
+  const n = Number($("jumlah").value);
+  $("btnKarakter").disabled = !karakterData.slice(0, n).every(k => k.file);
+}
+
 function buatSekat() {
   simpanKarakterSaatIni();
   const n = Number($("jumlah").value);
@@ -777,7 +777,7 @@ function buatSekat() {
     h += '<div class="card">'
       + '<b>Karakter ' + i + '</b>'
       + '<label>Nama karakter ' + i + '</label><input class="nama-karakter" placeholder="Nama karakter ' + i + '">'
-      + '<label>Foto wajah karakter ' + i + ' (opsional)</label><input class="foto-karakter" type="file" accept="image/*">'
+      + '<label>Foto wajah karakter ' + i + ' (wajib)</label><input class="foto-karakter" type="file" accept="image/*">'
       + '<img class="preview-karakter" alt="Preview wajah karakter ' + i + '">'
       + '<button type="button" class="btn-small hapus-foto" style="display:none">Hapus Foto</button>'
       + '<label>Usia karakter ' + i + '</label><input class="usia-karakter" placeholder="25" inputmode="numeric">'
@@ -826,6 +826,7 @@ function buatSekat() {
         img.removeAttribute("src");
         img.style.display = "none";
         btnHapus.style.display = "none";
+        validasiKarakter();
         return;
       }
       if (karakterData[idx].url) URL.revokeObjectURL(karakterData[idx].url);
@@ -834,6 +835,7 @@ function buatSekat() {
       img.src = karakterData[idx].url;
       img.style.display = "block";
       btnHapus.style.display = "inline-block";
+      validasiKarakter();
     });
   });
 
@@ -847,8 +849,10 @@ function buatSekat() {
       img.removeAttribute("src");
       img.style.display = "none";
       btn.style.display = "none";
+      validasiKarakter();
     });
   });
+  validasiKarakter();
 }
 
 $("jumlah").addEventListener("change", buatSekat);
@@ -1008,7 +1012,7 @@ function buatPrompt() {
   const settingLock = `Setting: ${p}.${infoWaktu} If the setting details are incomplete, design the place, props, color palette, lighting, and ambience to fit "${f}", then keep them identical in every scene.`;
 
   if (nama === "Ide & Cerita") {
-    teks = `Create a complete, ready-to-produce story package for "${f}". Format: ${namaFormatEn()}.${aktifGenre ? " Genre: " + namaGenreEn() + "." : ""} Do not assume that a character image or video clips already exist; create everything needed from the beginning.\n\n1. CHARACTER LOCK\n${characterLock} Also define any supporting characters only if the story truly needs them, each with a fixed face, hair, outfit, and voice. Include one ready-to-use English character sheet image prompt for the main character: front full body down to the shoes, side view, back view, face close-up, and three expressions, same outfit in every pose, normal proportions, plain bright background, no text, labels, logo, or watermark.\n\n2. WORLD LOCK\n${settingLock}\n\n3. STORY\n${fieldAktif("premis") && $("premis").value.trim() ? "Core premise / idea: \"" + $("premis").value.trim() + "\". " : ""}Give a clear premise, main conflict, plot twist, and a finished ending. Do not leave the story unfinished.\n\n4. SCENES AND CLIP PROMPTS\n${infoEpisode() ? infoEpisode().trim() + " " : ""}Break the story into short scenes. For every scene, write the location, one clear action, who speaks, one short dialogue line in ${b}, and one ready-to-use English video prompt for a ${$("rasio").value}, ${durasiKlip()} clip in ${$("gaya").value} style. Every clip prompt must repeat the same main character description, outfit, setting, ${kamera.toLowerCase()} one speaker with clear lip sync, everyone else silent with mouths closed, and no text, subtitles, logo, or watermark. Keep all instructions in English; only the dialogue is in ${b}. ${konsistensiLock(false)}`;
+    teks = `Create a complete, ready-to-produce story package for "${f}". Format: ${namaFormatEn()}.${aktifGenre ? " Genre: " + namaGenreEn() + "." : ""} Do not assume that a character image or video clips already exist; create everything needed from the beginning.\n\n1. CHARACTER LOCK\n${selectedGambarFiles.length ? "Character reference images are attached in this exact order: " + selectedGambarFiles.slice(0, 3).map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ") + ". " : ""}${characterLock} Also define any supporting characters only if the story truly needs them, each with a fixed face, hair, outfit, and voice. Include one ready-to-use English character sheet image prompt for the main character: front full body down to the shoes, side view, back view, face close-up, and three expressions, same outfit in every pose, normal proportions, plain bright background, no text, labels, logo, or watermark.\n\n2. WORLD LOCK\n${settingLock}\n\n3. STORY\n${fieldAktif("premis") && $("premis").value.trim() ? "Core premise / idea: \"" + $("premis").value.trim() + "\". " : ""}Give a clear premise, main conflict, plot twist, and a finished ending. Do not leave the story unfinished.\n\n4. SCENES AND CLIP PROMPTS\n${infoEpisode() ? infoEpisode().trim() + " " : ""}Break the story into short scenes. For every scene, write the location, one clear action, who speaks, one short dialogue line in ${b}, and one ready-to-use English video prompt for a ${$("rasio").value}, ${durasiKlip()} clip in ${$("gaya").value} style. Every clip prompt must repeat the same main character description, outfit, setting, ${kamera.toLowerCase()} one speaker with clear lip sync, everyone else silent with mouths closed, and no text, subtitles, logo, or watermark. Keep all instructions in English; only the dialogue is in ${b}. ${konsistensiLock(false)}`;
   } else if (nama === "Dunia & Lokasi") {
     teks = `Create a complete world and location package for "${f}". Ratio: ${$("rasio").value}. Visual style: ${$("gaya").value}. Do not assume that a location image or video clips already exist; create everything needed from the beginning.\n\n1. LOCATION LOCK\n${settingLock} Describe the layout, entrance, important props, materials, color palette, time of day, lighting direction, weather, and ambience in detail.\n\n2. LOCATION IMAGE PROMPT\nInclude one ready-to-use English image prompt for a clean location reference sheet of this place in ${$("rasio").value} ratio and ${$("gaya").value} style: wide establishing view, closer detail view, and the main props, all with the same design and lighting. No people, no text, labels, logo, or watermark.\n\n3. VIDEO BACKGROUND PROMPT\nInclude one ready-to-use English prompt describing this exact location as the background of a video scene, including where the main character stands, camera position, lighting, and ambience, so later clips can reuse the same place without redesigning it.\n\n4. CONTINUITY RULES\nList what must never change between scenes: layout, props, colors, lighting, time of day, and ambience. Keep all instructions in English. ${konsistensiLock(true)}`;
   } else if (nama === "Suara & Musik") {
@@ -1057,7 +1061,7 @@ function buatPrompt() {
       + `${characterLock}\n\n${settingLock}\n\n`
       + `Composition: ${kamera.replace("locked-off static camera, no zoom, no camera shake.", "").replace("no shaky cam, no random zooms.", "").trim() || "clear centered full-body framing."} Full clarity, normal head and body proportions, clean background matching the setting, ready to be used as the exact first frame of an image-to-video clip. No text, subtitles, logo, or watermark.`;
     const promptVideo = `PROMPT 2 — VIDEO (IMAGE TO VIDEO — ${alat})\n${f} | ${rasio} | ${durasi} | ${gaya}\n\n`
-      + `Animate the attached Start Frame from Prompt 1 without redesigning the face, hair, outfit, props, lighting, or background. One clear action only: ${a || aksiDefaultGV}. Do not add extra actions, do not distort faces or hands, and keep proportions stable.\n\n`
+      + `Animate the attached Start Frame from Prompt 1 without redesigning the face, hair, outfit, props, lighting, or background. If no Start Frame is attached, first create it from the character and setting locks below, then animate that exact image. ${infoGambarGV}\n\n${characterLock}\n\n${settingLock}\n\nOne clear action only: ${a || aksiDefaultGV}. Do not add extra actions, do not distort faces or hands, and keep proportions stable.\n\n`
       + `${dialogGV}\n\n`
       + `${kamera} No extra people, no text, subtitles, logo, or watermark. ${konsistensiLock(heningGV)}`;
     if (modeGV === "gambar") {
@@ -1078,10 +1082,12 @@ function buatPrompt() {
       ? `Reference images attached in order: ${berkasViral.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}. Match exact appearance and props.`
       : `No reference image attached; design crisp, scroll-stopping original visuals matching "${f}" and keep them consistent throughout the clip.`;
     const hookText = hk ? hk : "an immediate eye-catching motion, reveal, or close-up visual surprise fitting the format";
-    const dialogViral = `Keep audio crisp with natural satisfying SFX and ambience fitting ${namaFormatEn()} (no long dialogue or voiceover clutter).`;
+    const dialogViral = d
+      ? `Only ${t} speaks in ${b}, with clear lip sync matching every word: "${d}" Every other character stays silent with mouths closed. Keep satisfying SFX and ambience soft under the dialogue.`
+      : `Keep audio crisp with natural satisfying SFX and ambience fitting ${namaFormatEn()} (no long dialogue or voiceover clutter).`;
     teks = `Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n`
       + `${infoGambarViral}\n\n`
-      + `Subject & environment: Design the main subject, product, or object and a clean, high-contrast background that fit "${f}" (${namaFormatEn()}). Keep them identical throughout the clip.\n\n`
+      + `Subject & environment: ${characterLock} ${settingLock} Keep the subject and background identical throughout the clip.\n\n`
       + `SHORT-FORM VIRAL BEAT STRUCTURE:\n`
       + `- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n`
       + `- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n`
@@ -1164,72 +1170,6 @@ $("btnKarakter").addEventListener("click", () => {
   tampilPrompt("Prompt Karakter", layarKarakter.join("\n\n----------------\n\n"));
 });
 
-const STORAGE_KEY = "mpb_v1_state";
-const savedFieldIds = ["film","premis","tempat","waktu","aksi","hook","dialog","bahasa","suara","sfx","rasio","durasi","durasiManual","shot","gaya","format","nomorEpisode","jumlahScene","ringkasanSebelumnya","genre","alat","alatGambar","alatVideoGV","jumlahTokoh","jumlah"];
-
-function simpanState() {
-  try {
-    const fields = {};
-    savedFieldIds.forEach(id => {
-      const el = $(id);
-      if (el) fields[id] = el.value;
-    });
-    const tokohList = [...document.querySelectorAll(".tokoh-utama-input")].map(x => x.value);
-    const karakterClean = karakterData.map(k => ({
-      nama: k.nama || "",
-      usia: k.usia || "",
-      kostum: k.kostum || "",
-      suara: k.suara || "",
-      gaya: k.gaya || "Photorealistic"
-    }));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ fields, tokohList, karakterClean }));
-  } catch (e) {}
-}
-
-function muatState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    if (!data || typeof data !== "object") return;
-    if (data.fields) {
-      if (data.fields.jumlahTokoh) {
-        $("jumlahTokoh").value = data.fields.jumlahTokoh;
-        renderSekatTokoh();
-      }
-      if (Array.isArray(data.karakterClean)) {
-        data.karakterClean.slice(0, 6).forEach((k, i) => {
-          karakterData[i].nama = k.nama || "";
-          karakterData[i].usia = k.usia || "";
-          karakterData[i].kostum = k.kostum || "";
-          karakterData[i].suara = k.suara || "";
-          karakterData[i].gaya = k.gaya || "Photorealistic";
-        });
-      }
-      savedFieldIds.forEach(id => {
-        const el = $(id);
-        if (!el || data.fields[id] === undefined) return;
-        if (id === "format") {
-          const ada = [...el.options].some(o => o.value === data.fields[id]);
-          if (ada) el.value = data.fields[id];
-        } else {
-          el.value = data.fields[id];
-        }
-      });
-      if ($("jumlah").value) buatSekat();
-    }
-    if (Array.isArray(data.tokohList)) {
-      document.querySelectorAll(".tokoh-utama-input").forEach((el, i) => {
-        if (data.tokohList[i] !== undefined) el.value = data.tokohList[i];
-      });
-    }
-    sinkronFormatGenre();
-    sinkronSuara();
-    sinkronDurasi();
-    validasi();
-  } catch (e) {}
-}
-
 $("btnPakaiKarakter").addEventListener("click", () => {
   simpanKarakterSaatIni();
   const note = $("pakaiKarakterNote");
@@ -1255,20 +1195,11 @@ $("btnPakaiKarakter").addEventListener("click", () => {
     const label = k.nama.trim() || ("Character " + (i + 1));
     el.value = detail.length ? label + " (" + detail.join(", ") + ")" : label;
   });
-  simpanState();
   note.textContent = "Terisi dari Karakter ✓";
   note.style.display = "inline";
   setTimeout(() => { note.style.display = "none"; }, 2000);
 });
 
-document.addEventListener("input", e => {
-  if (e.target.matches("input, select")) simpanState();
-});
-document.addEventListener("change", e => {
-  if (e.target.matches("input, select")) simpanState();
-});
-
-muatState();
 </script>
 <script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
 </body>
