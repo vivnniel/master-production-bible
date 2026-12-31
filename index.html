@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPB V.1.0 by VivNniel</title>
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#f5f0e6}
+header{padding:16px 20px;border-bottom:1px solid #333}
+h1{margin:0;font-size:22px}.sub{opacity:.75;font-style:italic}
+.layout{display:flex}
+nav{width:220px;border-right:1px solid #333;padding:12px;display:flex;flex-direction:column;gap:8px}
+nav button{background:#1d1d1d;color:#f5f0e6;border:1px solid #444;border-radius:10px;padding:12px 10px;text-align:left;cursor:pointer;font-size:15px;white-space:nowrap}
+nav button.active{background:#c9a227;color:#111;font-weight:700}
+main{flex:1;padding:20px 20px 45vh;max-width:760px}
+label{display:block;margin:14px 0 6px;font-weight:600}
+input,select{width:100%;padding:11px;border-radius:8px;border:1px solid #555;background:#1d1d1d;color:#f5f0e6;font-size:16px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button.action{margin:16px 8px 0 0;background:#c9a227;color:#111;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+button.action:disabled{opacity:.45;cursor:not-allowed}
+pre{white-space:pre-wrap;background:#1d1d1d;border:1px solid #444;border-radius:10px;padding:14px;line-height:1.5}
+.toolbar-head{display:flex;gap:8px;margin-top:12px}
+.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.card{border:1px solid #555;border-radius:12px;padding:14px;margin-top:16px}
+.preview-karakter{max-width:160px;border-radius:10px;margin-top:8px;display:none}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row-spaced{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+#panduan{display:none;margin-top:14px;line-height:1.6}
+#panduan ol{margin:8px 0 0;padding-left:24px}
+#panduan li{margin:6px 0;padding-left:4px}
+@media(max-width:700px){.layout{flex-direction:column}nav{width:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-right:0}nav button{padding:11px 8px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎬 MPB V.1.0 by VivNniel</h1>
+  <div class="sub">Dari Ide Jadi Film</div>
+  <div class="toolbar-head">
+    <button type="button" class="action btn-icon" id="btnRefresh" title="Refresh" aria-label="Refresh"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg></button>
+    <button type="button" class="action btn-icon" id="btnPanduan" title="Panduan Penggunaan" aria-label="Panduan Penggunaan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button>
+  </div>
+  <div id="panduan">
+    <b>Panduan Penggunaan</b>
+    <ol>
+      <li>Pilih menu di atas, misalnya Mulai Cepat atau Karakter.</li>
+      <li>Karakter: isi jumlah maksimal 6, upload foto wajah, usia, gaya, lalu Buat Prompt Karakter.</li>
+      <li>Menu lain: isi judul film dulu, tombol Buat Prompt baru aktif.</li>
+      <li>Isi tokoh, tempat, aksi, dialog pendek, bahasa dialog, rasio, durasi, gaya visual, format, alat video.</li>
+      <li>Suara &amp; Musik: pilih suara atau upload suara sendiri.</li>
+      <li>Klik Buat Prompt, layar berganti ke prompt bahasa Inggris.</li>
+      <li>Klik Salin Prompt, tempel ke Flow, Kling, atau Seedance bersama reference-nya.</li>
+      <li>Tombol ← Kembali untuk balik ke form, ↻ Refresh untuk mengulang dari awal.</li>
+    </ol>
+  </div>
+</header>
+
+<div class="layout">
+  <nav id="menu"></nav>
+
+  <main id="layarForm">
+    <h2 id="judul"></h2>
+
+    <div id="karakterBox" style="display:none">
+      <label for="jumlah">Jumlah karakter (maksimal 6)</label>
+      <select id="jumlah"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+      <div id="sekatKarakter"></div>
+      <button type="button" class="action" id="btnKarakter" disabled>Buat Prompt Karakter</button>
+    </div>
+
+    <div id="tutorialCek" class="card" style="display:none">
+      <b>Cara Cek &amp; Evaluasi</b>
+      <ol style="margin:8px 0 0 18px;line-height:1.7">
+        <li>Menu ini untuk memeriksa hasil video yang sudah jadi, bukan untuk membuat video baru.</li>
+        <li>Isi judul film dan nama tokoh utama, lalu klik Buat Prompt.</li>
+        <li>Klik Salin Prompt Gemini. Prompt tersalin dan aplikasi Gemini terbuka, tempel prompt tersebut di kolom chat Gemini.</li>
+        <li>Lampirkan video adegan yang akan diperiksa, lalu lampirkan foto wajah asli atau character sheet tokohnya sebagai pembanding.</li>
+        <li>Kirim. Gemini menonton videonya dan membandingkan wajah di video dengan foto pembandingnya.</li>
+        <li>Baca hasil penilaiannya: wajah konsisten atau berubah, gerakan bibir sinkron dengan dialog atau tidak, adegan nyambung dengan adegan sebelumnya atau tidak, dan frame akhir bersih atau ada tulisan.</li>
+        <li>Contoh hasil: Adegan 1 lolos, Adegan 2 wajah berubah dan ada subtitle, jadi Adegan 2 saja yang digenerate ulang. Adegan yang lolos tidak perlu diulangi.</li>
+        <li>Periksa satu adegan setiap kali selesai dibuat, jangan menunggu semua adegan selesai, supaya kesalahan cepat ketahuan dan kredit tidak terbuang.</li>
+      </ol>
+    </div>
+
+    <div class="field" id="f-film"><label for="film">Judul film</label><input id="film" placeholder="Judul film kamu"></div>
+    <div class="field" id="f-tokoh"><label for="tokoh">Tokoh utama</label><input id="tokoh" placeholder="Nama dan pakaian tokoh"></div>
+    <div class="field" id="f-tempat"><label for="tempat">Tempat</label><input id="tempat" placeholder="Tempat adegan"></div>
+    <div class="field" id="f-aksi"><label for="aksi">Aksi satu klip</label><input id="aksi" placeholder="Satu aksi saja"></div>
+    <div class="field" id="f-dialog"><label for="dialog">Dialog pendek</label><input id="dialog" placeholder="Dialog pendek tokoh (kosongkan = AI menentukan sendiri)"></div>
+    <div class="field" id="f-bahasa"><label for="bahasa">Bahasa dialog</label>
+      <select id="bahasa">
+        <option value="Indonesian">Indonesia</option>
+        <option value="Javanese">Jawa</option>
+        <option value="English">Inggris</option>
+      </select>
+    </div>
+    <div class="field" id="f-suara"><label for="suara">Pilihan suara</label>
+      <select id="suara">
+        <option value="auto">Otomatis (AI menentukan sendiri)</option>
+        <option value="none">Tanpa dialog / hening</option>
+        <option value="deep, calm adult male voice">Suara pria dewasa dalam, tenang</option>
+        <option value="cheerful young adult male voice">Suara pria muda ceria</option>
+        <option value="gentle, soft adult female voice">Suara wanita dewasa lembut</option>
+        <option value="cheerful young adult female voice">Suara wanita muda ceria</option>
+        <option value="cheerful young boy voice">Suara anak laki-laki ceria</option>
+        <option value="cheerful young girl voice">Suara anak perempuan ceria</option>
+        <option value="male narrator voice">Narator pria</option>
+        <option value="female narrator voice">Narator wanita</option>
+        <option value="frightened horror whisper voice">Bisikan ketakutan nada horor</option>
+        <option value="custom">Suara sendiri (upload audio)</option>
+      </select>
+      <div id="suaraSendiriBox" style="display:none">
+        <label for="suaraSendiri">Upload suara sendiri</label>
+        <input id="suaraSendiri" type="file" accept="audio/*">
+        <audio id="suaraPreview" controls style="width:100%;margin-top:8px;display:none"></audio>
+      </div>
+    </div>
+    <div class="row2" id="rowRasioDurasi">
+      <div class="field" id="f-rasio"><label for="rasio">Rasio video</label>
+        <select id="rasio">
+          <option value="Vertical 9:16">9:16 (Vertikal)</option>
+          <option value="Landscape 16:9">16:9 (Lanskap)</option>
+          <option value="Square 1:1">1:1 (Persegi)</option>
+        </select>
+      </div>
+      <div class="field" id="f-durasi"><label for="durasi">Durasi klip</label>
+        <select id="durasi">
+          <option value="5 seconds">5 detik</option>
+          <option value="8 seconds">8 detik</option>
+          <option value="10 seconds">10 detik</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" id="f-gaya"><label for="gaya">Gaya visual</label>
+      <select id="gaya"></select>
+    </div>
+    <div class="field" id="f-format"><label for="format">Format (9 preset MPB)</label>
+      <select id="format">
+        <option>Film / Animasi Pendek</option>
+        <option>Drama Berseri Multi-Episode</option>
+        <option>Podcast / Dialog 2 Orang</option>
+        <option>Edukasi / Fakta Visual</option>
+        <option>Promosi Produk / Affiliate</option>
+        <option>Benda / Makanan Hidup</option>
+        <option>ASMR Visual / Satisfying</option>
+        <option>Miniatur / Diorama</option>
+        <option>Jasa Klien / Iklan UMKM</option>
+      </select>
+    </div>
+    <div class="field" id="f-alat"><label for="alat">Alat video</label>
+      <select id="alat"><option>Flow</option><option>Veo</option><option>Kling</option><option>Hailuo</option><option>Runway</option><option>Seedance</option></select>
+    </div>
+
+    <button type="button" class="action" id="btnPrompt" disabled>Buat Prompt</button>
+  </main>
+
+  <main id="layarPrompt" style="display:none">
+    <button type="button" class="action" id="btnKembali">← Kembali</button>
+    <h2 id="judulPrompt">Prompt</h2>
+    <div id="promptLayar"></div>
+    <div class="btn-row">
+      <button type="button" class="action" data-salin="Flow">🎬 Salin Prompt Flow</button>
+      <button type="button" class="action" data-salin="Veo">🎬 Salin Prompt Veo</button>
+      <button type="button" class="action" data-salin="Kling">🎬 Salin Prompt Kling</button>
+      <button type="button" class="action" data-salin="Seedance">🎬 Salin Prompt Seedance</button>
+      <button type="button" class="action" data-salin="Hailuo">🎬 Salin Prompt Hailuo</button>
+      <button type="button" class="action" data-salin="Runway">🎬 Salin Prompt Runway</button>
+      <button type="button" class="action" data-salin="Gemini">✦ Salin Prompt Gemini</button>
+      <button type="button" class="action" data-salin="ChatGPT">◎ Salin Prompt ChatGPT</button>
+      <button type="button" class="action" data-salin="Meta AI">∞ Salin Prompt Meta AI</button>
+    </div>
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const menu = [
+  "⚡ Mulai Cepat",
+  "💡 Ide & Cerita",
+  "👤 Karakter",
+  "🌍 Dunia & Lokasi",
+  "🎬 Adegan",
+  "🖼️ Gambar & Video",
+  "🎵 Suara & Musik",
+  "🔥 Format Viral",
+  "📦 Rakit & Tayang",
+  "🔍 Cek & Evaluasi"
+];
+
+const fungsi = {
+  "Mulai Cepat": "Quick start: one clip test.",
+  "Ide & Cerita": "Story idea and episode outline.",
+  "Dunia & Lokasi": "World and location lock: place, props, color, lighting, ambience.",
+  "Adegan": "Scene: one action, one short dialogue, locked-off camera.",
+  "Gambar & Video": "Image and video generation prompt.",
+  "Suara & Musik": "Voice and music direction: one speaker, clear lip sync, no background music over dialogue.",
+  "Format Viral": "Viral format content.",
+  "Rakit & Tayang": "Assembly and publishing order.",
+  "Cek & Evaluasi": "Check face consistency, lip sync, and continuity; redo only the failed clip."
+};
+
+const fieldMenu = {
+  "Mulai Cepat": ["film","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","alat"],
+  "Ide & Cerita": ["film","tokoh","tempat","bahasa","format"],
+  "Karakter": [],
+  "Dunia & Lokasi": ["film","tempat"],
+  "Adegan": ["film","tokoh","tempat","aksi","dialog","bahasa","rasio","durasi","gaya","alat"],
+  "Gambar & Video": ["film","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","alat"],
+  "Suara & Musik": ["film","tokoh","dialog","bahasa","suara"],
+  "Format Viral": ["film","tokoh","tempat","dialog","bahasa","rasio","durasi","gaya","format","alat"],
+  "Rakit & Tayang": ["film","format","alat"],
+  "Cek & Evaluasi": ["film","tokoh"]
+};
+
+const tujuan = {
+  Flow: "https://labs.google/fx/tools/flow",
+  Veo: "https://labs.google/fx/tools/flow",
+  Kling: "https://klingai.com/",
+  Seedance: "https://dreamina.capcut.com/",
+  Hailuo: "https://hailuoai.video/",
+  Runway: "https://runwayml.com/",
+  Gemini: "https://gemini.google.com/app",
+  ChatGPT: "https://chatgpt.com/",
+  "Meta AI": "https://www.meta.ai/"
+};
+
+const formatEn = {
+  "Film / Animasi Pendek": "Short Film / Animation",
+  "Drama Berseri Multi-Episode": "Multi-Episode Drama Series",
+  "Podcast / Dialog 2 Orang": "Podcast / Two-Person Dialogue",
+  "Edukasi / Fakta Visual": "Educational / Visual Facts",
+  "Promosi Produk / Affiliate": "Product Promotion / Affiliate Ad",
+  "Benda / Makanan Hidup": "Living Objects / Talking Food",
+  "ASMR Visual / Satisfying": "Visual ASMR / Satisfying",
+  "Miniatur / Diorama": "Miniature / Diorama",
+  "Jasa Klien / Iklan UMKM": "Client Service / Small Business Ad"
+};
+
+function namaFormatEn() {
+  const val = $("format").value;
+  return formatEn[val] || val;
+}
+
+const gayaPilihan =
+  '<optgroup label="Realistis">'
+  + '<option value="realistic cinematic live action">Cinematic Live Action</option>'
+  + '<option value="photorealistic">Photorealistic</option>'
+  + '<option value="hyperrealistic">Hyperrealistic</option>'
+  + '<option value="naturalistic">Naturalistic</option>'
+  + '<option value="stylized realism">Stylized Realism</option>'
+  + '</optgroup>'
+  + '<optgroup label="Animasi">'
+  + '<option value="stylized 3D animation">Stylized 3D</option>'
+  + '<option value="claymation">Claymation</option>'
+  + '<option value="stop motion">Stop Motion</option>'
+  + '<option value="anime">Anime</option>'
+  + '<option value="2D cartoon">Cartoon 2D</option>'
+  + '<option value="chibi miniature diorama">Chibi Diorama Mini</option>'
+  + '</optgroup>';
+
+const gayaKarakterPilihan =
+  '<optgroup label="Realistis">'
+  + '<option>Photorealistic</option><option>Cinematic Live Action</option><option>Hyperrealistic</option><option>Naturalistic</option><option>Stylized Realism</option>'
+  + '</optgroup>'
+  + '<optgroup label="Animasi">'
+  + '<option>Stylized 3D</option><option>Claymation</option><option>Stop Motion</option><option>Anime</option><option>Cartoon 2D</option><option>Chibi Diorama Mini</option>'
+  + '</optgroup>';
+
+const allFields = ["film","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","alat"];
+let menuAktif = menu[0];
+let namaMenuAktif = "";
+let previewSuaraUrl = "";
+let previewKarakterUrls = [];
+
+$("gaya").innerHTML = gayaPilihan;
+$("btnRefresh").addEventListener("click", () => location.reload());
+$("btnPanduan").addEventListener("click", () => {
+  const p = $("panduan");
+  p.style.display = p.style.display === "block" ? "none" : "block";
+});
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getNamaMenu(m) {
+  return m.replace(/^[^A-Za-z]+/, "");
+}
+
+function fieldAktif(f) {
+  return (fieldMenu[namaMenuAktif] || []).includes(f);
+}
+
+function deskripsiSuara() {
+  const val = $("suara").value;
+  if (val === "auto" || val === "none") return "";
+  if (val === "custom") {
+    const file = $("suaraSendiri").files[0];
+    return file ? `custom uploaded reference voice (${file.name})` : "custom uploaded reference voice";
+  }
+  return val;
+}
+
+const nav = $("menu");
+menu.forEach((m, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = m;
+  b.addEventListener("click", () => pilihMenu(m, b));
+  nav.appendChild(b);
+  if (i === 0) {
+    b.classList.add("active");
+    terapkanMenu(m);
+  }
+});
+
+function pilihMenu(m, b) {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  terapkanMenu(m);
+}
+
+function terapkanMenu(m) {
+  menuAktif = m;
+  namaMenuAktif = getNamaMenu(m);
+  $("judul").textContent = m;
+  $("karakterBox").style.display = namaMenuAktif === "Karakter" ? "block" : "none";
+  $("tutorialCek").style.display = namaMenuAktif === "Cek & Evaluasi" ? "block" : "none";
+  $("btnPrompt").style.display = namaMenuAktif === "Karakter" ? "none" : "";
+
+  const tampil = fieldMenu[namaMenuAktif] || [];
+  allFields.forEach(f => {
+    $("f-" + f).style.display = tampil.includes(f) ? "block" : "none";
+  });
+  $("rowRasioDurasi").style.display = (tampil.includes("rasio") || tampil.includes("durasi")) ? "grid" : "none";
+  sinkronSuara();
+  validasi();
+}
+
+function sinkronSuara() {
+  const tampil = fieldMenu[namaMenuAktif] || [];
+  const val = $("suara").value;
+  const hening = tampil.includes("suara") && val === "none";
+  $("suaraSendiriBox").style.display = (tampil.includes("suara") && val === "custom") ? "block" : "none";
+  if (tampil.includes("dialog")) $("f-dialog").style.display = hening ? "none" : "block";
+  if (tampil.includes("bahasa")) $("f-bahasa").style.display = hening ? "none" : "block";
+}
+
+function validasi() {
+  $("btnPrompt").disabled = $("film").value.trim().length === 0;
+}
+$("film").addEventListener("input", validasi);
+
+$("suara").addEventListener("change", sinkronSuara);
+
+$("suaraSendiri").addEventListener("change", () => {
+  const f = $("suaraSendiri").files[0];
+  if (!f) {
+    if (previewSuaraUrl) { URL.revokeObjectURL(previewSuaraUrl); previewSuaraUrl = ""; }
+    $("suaraPreview").removeAttribute("src");
+    $("suaraPreview").style.display = "none";
+    return;
+  }
+  if (previewSuaraUrl) URL.revokeObjectURL(previewSuaraUrl);
+  previewSuaraUrl = URL.createObjectURL(f);
+  $("suaraPreview").src = previewSuaraUrl;
+  $("suaraPreview").style.display = "block";
+});
+
+function cekFotoKarakter() {
+  const adaFoto = [...document.querySelectorAll(".foto-karakter")].some(inp => inp.files && inp.files.length > 0);
+  $("btnKarakter").disabled = !adaFoto;
+}
+
+function buatSekat() {
+  previewKarakterUrls.forEach(u => { if (u) URL.revokeObjectURL(u); });
+  previewKarakterUrls = [];
+  const n = Number($("jumlah").value);
+  let h = "";
+  for (let i = 1; i <= n; i++) {
+    h += '<div class="card">'
+      + '<b>Karakter ' + i + '</b>'
+      + '<label>Nama karakter ' + i + '</label><input class="nama-karakter" placeholder="Nama karakter ' + i + '">'
+      + '<label>Foto wajah karakter ' + i + '</label><input class="foto-karakter" type="file" accept="image/*">'
+      + '<img class="preview-karakter" alt="Preview wajah karakter ' + i + '">'
+      + '<button type="button" class="action hapus-foto" style="display:none">Hapus Foto</button>'
+      + '<label>Usia karakter ' + i + '</label><input class="usia-karakter" placeholder="25" inputmode="numeric">'
+      + '<label>Gaya karakter ' + i + '</label><select class="gaya-karakter">' + gayaKarakterPilihan + '</select>'
+      + '</div>';
+  }
+  $("sekatKarakter").innerHTML = h;
+
+  document.querySelectorAll(".foto-karakter").forEach((inp, idx) => {
+    inp.addEventListener("change", () => {
+      const f = inp.files[0];
+      const img = document.querySelectorAll(".preview-karakter")[idx];
+      const btnHapus = document.querySelectorAll(".hapus-foto")[idx];
+      if (!f) {
+        if (previewKarakterUrls[idx]) { URL.revokeObjectURL(previewKarakterUrls[idx]); previewKarakterUrls[idx] = ""; }
+        img.removeAttribute("src");
+        img.style.display = "none";
+        btnHapus.style.display = "none";
+        cekFotoKarakter();
+        return;
+      }
+      if (previewKarakterUrls[idx]) URL.revokeObjectURL(previewKarakterUrls[idx]);
+      previewKarakterUrls[idx] = URL.createObjectURL(f);
+      img.src = previewKarakterUrls[idx];
+      img.style.display = "block";
+      btnHapus.style.display = "";
+      cekFotoKarakter();
+    });
+  });
+
+  document.querySelectorAll(".hapus-foto").forEach((btn, idx) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".foto-karakter")[idx].value = "";
+      if (previewKarakterUrls[idx]) { URL.revokeObjectURL(previewKarakterUrls[idx]); previewKarakterUrls[idx] = ""; }
+      const img = document.querySelectorAll(".preview-karakter")[idx];
+      img.removeAttribute("src");
+      img.style.display = "none";
+      btn.style.display = "none";
+      cekFotoKarakter();
+    });
+  });
+
+  cekFotoKarakter();
+}
+
+$("jumlah").addEventListener("change", buatSekat);
+buatSekat();
+
+document.addEventListener("focusin", e => {
+  if (e.target.matches("input, select")) {
+    setTimeout(() => e.target.scrollIntoView({ block: "center", behavior: "smooth" }), 300);
+  }
+});
+
+function tampilPrompt(judul, teks) {
+  $("judulPrompt").textContent = judul;
+  const bagian = teks.split("\n\n----------------\n\n");
+  $("promptLayar").innerHTML = bagian.map((b, i) => {
+    let h = '<pre class="prompt-bagian">' + escapeHtml(b) + '</pre>';
+    if (bagian.length > 1) {
+      h += '<div class="btn-row-spaced">'
+        + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="Gemini">✦ Salin Prompt Gemini</button>'
+        + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="ChatGPT">◎ Salin Prompt ChatGPT</button>'
+        + '<button type="button" class="action salin-bagian" data-i="' + i + '" data-app="Meta AI">∞ Salin Prompt Meta AI</button>'
+        + '</div>';
+    }
+    return h;
+  }).join("");
+
+  document.querySelectorAll(".salin-bagian").forEach(btn => {
+    btn.addEventListener("click", () => {
+      salinTeks(bagian[Number(btn.dataset.i)], btn);
+      window.open(tujuan[btn.dataset.app], "_blank", "noopener");
+    });
+  });
+
+  $("layarForm").style.display = "none";
+  $("layarPrompt").style.display = "block";
+  if (location.hash !== "#prompt") {
+    try { history.pushState({ layar: "prompt" }, "", "#prompt"); } catch (e) {}
+  }
+  window.scrollTo(0, 0);
+  saringTombol();
+}
+
+function kembaliKeForm() {
+  $("layarPrompt").style.display = "none";
+  $("layarForm").style.display = "block";
+}
+
+$("btnKembali").addEventListener("click", () => {
+  kembaliKeForm();
+  if (location.hash === "#prompt") {
+    try { history.back(); } catch (e) {}
+  }
+});
+
+window.addEventListener("popstate", () => {
+  if ($("layarPrompt").style.display === "block") {
+    kembaliKeForm();
+  }
+});
+
+function salinTeks(teks, btn) {
+  const ta = document.createElement("textarea");
+  ta.value = teks;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  ta.setSelectionRange(0, teks.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+
+  if (!btn.dataset.asli) btn.dataset.asli = btn.textContent;
+  const selesai = berhasil => {
+    btn.textContent = berhasil ? "Tersalin ✓" : "Tekan lama prompt, lalu Salin";
+    setTimeout(() => { btn.textContent = btn.dataset.asli || "Salin Prompt"; }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(teks).then(() => selesai(true)).catch(() => selesai(ok));
+  } else {
+    selesai(ok);
+  }
+}
+
+function saringTombol() {
+  const menuVideo = ["Mulai Cepat", "Adegan", "Gambar & Video", "Format Viral"];
+  const alat = $("alat").value;
+  const banyak = document.querySelectorAll(".prompt-bagian").length > 1;
+  document.querySelectorAll("[data-salin]").forEach(b => {
+    if (banyak) { b.style.display = "none"; return; }
+    if (menuVideo.includes(namaMenuAktif)) b.style.display = b.dataset.salin === alat ? "" : "none";
+    else b.style.display = ["Gemini", "ChatGPT", "Meta AI"].includes(b.dataset.salin) ? "" : "none";
+  });
+}
+
+document.querySelectorAll("[data-salin]").forEach(b => {
+  b.addEventListener("click", () => {
+    const teks = [...document.querySelectorAll(".prompt-bagian")].map(p => p.textContent).join("\n\n");
+    salinTeks(teks, b);
+    window.open(tujuan[b.dataset.salin], "_blank", "noopener");
+  });
+});
+
+$("btnPrompt").addEventListener("click", buatPrompt);
+
+function buatPrompt() {
+  const nama = namaMenuAktif;
+  const f = $("film").value.trim();
+  const t = $("tokoh").value.trim() || "the main character";
+  const p = $("tempat").value.trim() || "the scene location";
+  const a = $("aksi").value.trim();
+  const d = $("dialog").value.trim();
+  const b = $("bahasa").value;
+  let teks = "";
+
+  if (nama === "Ide & Cerita") {
+    teks = `Create a story idea and episode outline for "${f}". Main character: ${t}. Setting: ${p}. Format: ${namaFormatEn()}. Give a clear premise, conflict, plot twist, and a finished episode outline with short scenes. Dialogue language: ${b}.`;
+  } else if (nama === "Dunia & Lokasi") {
+    teks = `Create a world and location lock for "${f}" at ${p}. Describe the place, props, color palette, lighting, and ambience in detail, and keep them identical in every scene. No people, no text, logo, or watermark.`;
+  } else if (nama === "Suara & Musik") {
+    const valSuara = $("suara").value;
+    if (valSuara === "none") {
+      teks = `Voice and music direction for "${f}". No dialogue, no speech; all characters stay silent with mouths closed. Use only natural ambient sound matching the scene.`;
+    } else {
+      const infoSuara = deskripsiSuara() ? `, voice: ${deskripsiSuara()}` : "";
+      const bagianDialog = d ? `: "${d}"` : " (AI decides a short natural line fitting the scene).";
+      teks = `Voice and music direction for "${f}". Only ${t} speaks in ${b}${infoSuara}, with clear lip sync${bagianDialog} Other characters stay silent with mouths closed. No background music over the dialogue.`;
+    }
+  } else if (nama === "Rakit & Tayang") {
+    teks = `Assembly and publishing plan for "${f}". Format: ${namaFormatEn()}. Video tool: ${$("alat").value}. List the clip order, subtitles, title, caption, and posting checklist.`;
+  } else if (nama === "Cek & Evaluasi") {
+    teks = `Check and evaluate "${f}" with ${t}. Check face consistency against the character sheet, lip sync, continuity between scenes, clean final frames, and redo only the failed clip.`;
+  } else {
+    const barisInfo = [`${nama} — ${f}`];
+    if (fieldAktif("format")) barisInfo.push(`Format: ${namaFormatEn()}`);
+    if (fieldAktif("alat")) barisInfo.push(`Video tool: ${$("alat").value}`);
+
+    const rasio = fieldAktif("rasio") ? $("rasio").value : "Vertical 9:16";
+    const durasi = fieldAktif("durasi") ? $("durasi").value : "5 seconds";
+    const gaya = fieldAktif("gaya") ? $("gaya").value : "realistic cinematic live action";
+
+    let body = `${rasio} video, ${durasi}, ${gaya}. At ${p}, ${t}, face permanently consistent exactly matching the reference, outfit unchanged, normal proportions.`;
+    if (fieldAktif("aksi")) body += ` Action: ${a || "stands still"}.`;
+    if (fieldAktif("dialog")) {
+      const valSuara = fieldAktif("suara") ? $("suara").value : "auto";
+      if (valSuara === "none") {
+        body += ` No dialogue, no speech; characters stay silent with mouths closed.`;
+      } else {
+        const infoSuara = (fieldAktif("suara") && deskripsiSuara()) ? `, voice: ${deskripsiSuara()}` : "";
+        if (d) {
+          body += ` Only ${t} speaks in ${b}${infoSuara}, with clear lip sync: "${d}" Other characters stay silent with mouths closed.`;
+        } else {
+          body += ` Only ${t} speaks a short natural line in ${b}${infoSuara}, with clear lip sync (AI decides the exact dialogue fitting the scene). Other characters stay silent with mouths closed.`;
+        }
+      }
+    }
+    body += ` Locked-off static camera, no zoom. No extra people, no text, subtitles, logo, or watermark.`;
+
+    teks = (fungsi[nama] ? fungsi[nama] + "\n\n" : "") + barisInfo.join("\n") + "\n\n" + body;
+  }
+
+  tampilPrompt("Prompt " + nama, teks);
+}
+
+$("btnKarakter").addEventListener("click", () => {
+  const n = Number($("jumlah").value);
+  const nama = [...document.querySelectorAll(".nama-karakter")].map(x => x.value.trim());
+  const usia = [...document.querySelectorAll(".usia-karakter")].map(x => x.value.trim() || "25");
+  const gaya = [...document.querySelectorAll(".gaya-karakter")].map(x => x.value);
+  const punyaFoto = [...document.querySelectorAll(".foto-karakter")].map(x => Boolean(x.files && x.files.length > 0));
+  const layarKarakter = Array.from({ length: n }, (_, i) => {
+    const nm = nama[i] || ("Karakter " + (i + 1));
+    const refWajah = punyaFoto[i]
+      ? "face exactly matching the uploaded face photo of character " + (i + 1) + ", do not change the face shape, hair, or distinctive features."
+      : "consistent original character design (no reference photo uploaded yet), keeping the exact same face shape, hair, and distinctive features in every pose.";
+    return "KARAKTER " + (i + 1) + " DARI " + n + " — " + nm + "\n\n"
+      + "PROMPT TEXT TO IMAGE — CHARACTER SHEET (character " + (i + 1) + " of " + n + ")\n\n"
+      + "Create a " + gaya[i] + " character sheet for " + nm + ", age " + usia[i] + ", " + refWajah + " Show front full body down to the shoes, side view, back view, face close-up, and 3 expressions: neutral, smiling, surprised. Same outfit in every pose, normal head and body proportions, plain bright background, even lighting. No text, labels, logo, or watermark.\n\n"
+      + "After the sheet is done, create a Start Frame, one front full-body pose down to the shoes from that sheet, as the opening image of the video.";
+  });
+  tampilPrompt("Prompt Karakter", layarKarakter.join("\n\n----------------\n\n"));
+});
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+</body>
+</html>
