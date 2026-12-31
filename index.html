@@ -50,10 +50,10 @@ pre{white-space:pre-wrap;background:#1d1d1d;border:1px solid #444;border-radius:
       <li>Pilih menu di atas, misalnya Mulai Cepat atau Karakter.</li>
       <li>Karakter: isi jumlah maksimal 6, upload foto wajah, usia, gaya, lalu Buat Prompt Karakter.</li>
       <li>Menu lain: isi judul film dulu, tombol Buat Prompt baru aktif.</li>
-      <li>Isi tokoh, tempat, aksi, dialog pendek, bahasa dialog, rasio, durasi, gaya visual, format, alat video.</li>
+      <li>Isi kolom sesuai menu: gambar reference opsional (kosongkan = AI membuatkan), tokoh, tempat, aksi, dialog pendek, bahasa dialog, rasio, durasi klip (bisa manual isi sendiri), gaya visual, format sesuai menu, genre cerita, alat video.</li>
       <li>Suara &amp; Musik: pilih suara atau upload suara sendiri.</li>
       <li>Klik Buat Prompt, layar berganti ke prompt bahasa Inggris.</li>
-      <li>Klik Salin Prompt, tempel ke Flow, Kling, atau Seedance bersama reference-nya.</li>
+      <li>Klik Salin Prompt, tempel ke alat tujuan bersama gambar reference-nya bila ada. Wajah, pakaian, suara, dan tempat yang sama dipakai terus di semua klip.</li>
       <li>Tombol ← Kembali untuk balik ke form, ↻ Refresh untuk mengulang dari awal.</li>
     </ol>
   </div>
@@ -87,7 +87,12 @@ pre{white-space:pre-wrap;background:#1d1d1d;border:1px solid #444;border-radius:
     </div>
 
     <div class="field" id="f-film"><label for="film">Judul film</label><input id="film" placeholder="Judul film kamu"></div>
-    <div class="field" id="f-tokoh"><label for="tokoh">Tokoh utama</label><input id="tokoh" placeholder="Nama dan pakaian tokoh"></div>
+    <div class="field" id="f-gambar"><label for="gambar">Gambar karakter / reference, maksimal 3 (opsional, kosongkan = AI membuatkan)</label><input id="gambar" type="file" accept="image/*" multiple><div id="gambarPreviewRow" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div></div>
+    <div class="field" id="f-tokoh">
+      <label for="jumlahTokoh">Tokoh utama, maksimal 3</label>
+      <select id="jumlahTokoh"><option>1</option><option>2</option><option>3</option></select>
+      <div id="sekatTokoh"></div>
+    </div>
     <div class="field" id="f-tempat"><label for="tempat">Tempat</label><input id="tempat" placeholder="Tempat adegan"></div>
     <div class="field" id="f-aksi"><label for="aksi">Aksi satu klip</label><input id="aksi" placeholder="Satu aksi saja"></div>
     <div class="field" id="f-dialog"><label for="dialog">Dialog pendek</label><input id="dialog" placeholder="Dialog pendek tokoh (kosongkan = AI menentukan sendiri)"></div>
@@ -132,13 +137,15 @@ pre{white-space:pre-wrap;background:#1d1d1d;border:1px solid #444;border-radius:
           <option value="5 seconds">5 detik</option>
           <option value="8 seconds">8 detik</option>
           <option value="10 seconds">10 detik</option>
+          <option value="manual">Manual (isi sendiri)</option>
         </select>
+        <input id="durasiManual" type="number" min="1" max="60" step="1" value="6" placeholder="Detik, misalnya 6" style="display:none;margin-top:8px">
       </div>
     </div>
     <div class="field" id="f-gaya"><label for="gaya">Gaya visual</label>
       <select id="gaya"></select>
     </div>
-    <div class="field" id="f-format"><label for="format">Format (9 preset MPB)</label>
+    <div class="field" id="f-format"><label for="format">Format</label>
       <select id="format">
         <option>Film / Animasi Pendek</option>
         <option>Drama Berseri Multi-Episode</option>
@@ -149,6 +156,21 @@ pre{white-space:pre-wrap;background:#1d1d1d;border:1px solid #444;border-radius:
         <option>ASMR Visual / Satisfying</option>
         <option>Miniatur / Diorama</option>
         <option>Jasa Klien / Iklan UMKM</option>
+      </select>
+    </div>
+    <div class="field" id="f-genre"><label for="genre">Genre Cerita</label>
+      <select id="genre">
+        <option>Umum</option>
+        <option>Aksi / Laga</option>
+        <option>Komedi</option>
+        <option>Horor</option>
+        <option>Thriller</option>
+        <option>Drama</option>
+        <option>Romantis</option>
+        <option>Fantasi</option>
+        <option>Petualangan</option>
+        <option>Misteri</option>
+        <option>Keluarga</option>
       </select>
     </div>
     <div class="field" id="f-alat"><label for="alat">Alat video</label>
@@ -205,15 +227,15 @@ const fungsi = {
 };
 
 const fieldMenu = {
-  "Mulai Cepat": ["film","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","alat"],
-  "Ide & Cerita": ["film","tokoh","tempat","bahasa","format"],
+  "Mulai Cepat": ["film","gambar","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","genre","alat"],
+  "Ide & Cerita": ["film","gambar","tokoh","tempat","bahasa","rasio","durasi","gaya","format","genre"],
   "Karakter": [],
-  "Dunia & Lokasi": ["film","tempat"],
-  "Adegan": ["film","tokoh","tempat","aksi","dialog","bahasa","rasio","durasi","gaya","alat"],
-  "Gambar & Video": ["film","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","alat"],
-  "Suara & Musik": ["film","tokoh","dialog","bahasa","suara"],
-  "Format Viral": ["film","tokoh","tempat","dialog","bahasa","rasio","durasi","gaya","format","alat"],
-  "Rakit & Tayang": ["film","format","alat"],
+  "Dunia & Lokasi": ["film","tempat","rasio","gaya"],
+  "Adegan": ["film","gambar","tokoh","tempat","aksi","dialog","bahasa","rasio","durasi","gaya","genre","alat"],
+  "Gambar & Video": ["film","gambar","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","genre","alat"],
+  "Suara & Musik": ["film","tokoh","dialog","bahasa","suara","durasi"],
+  "Format Viral": ["film","gambar","tokoh","tempat","dialog","bahasa","rasio","durasi","gaya","format","alat"],
+  "Rakit & Tayang": ["film","gambar","rasio","durasi","format","genre","alat"],
   "Cek & Evaluasi": ["film","tokoh"]
 };
 
@@ -238,12 +260,84 @@ const formatEn = {
   "Benda / Makanan Hidup": "Living Objects / Talking Food",
   "ASMR Visual / Satisfying": "Visual ASMR / Satisfying",
   "Miniatur / Diorama": "Miniature / Diorama",
-  "Jasa Klien / Iklan UMKM": "Client Service / Small Business Ad"
+  "Jasa Klien / Iklan UMKM": "Client Service / Small Business Ad",
+  "Perakitan / Build & Restorasi": "Assembly / Build & Restoration"
 };
+
+const formatMenu = {
+  "Mulai Cepat": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "ASMR Visual / Satisfying", "Benda / Makanan Hidup", "Perakitan / Build & Restorasi", "Promosi Produk / Affiliate"],
+  "Ide & Cerita": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "Podcast / Dialog 2 Orang", "Edukasi / Fakta Visual"],
+  "Gambar & Video": ["Film / Animasi Pendek", "Edukasi / Fakta Visual", "Benda / Makanan Hidup", "Miniatur / Diorama"],
+  "Format Viral": ["ASMR Visual / Satisfying", "Benda / Makanan Hidup", "Miniatur / Diorama", "Promosi Produk / Affiliate", "Jasa Klien / Iklan UMKM", "Perakitan / Build & Restorasi"],
+  "Rakit & Tayang": ["Film / Animasi Pendek", "Drama Berseri Multi-Episode", "Promosi Produk / Affiliate", "Jasa Klien / Iklan UMKM"]
+};
+
+function isiFormat() {
+  const daftar = formatMenu[namaMenuAktif];
+  if (!daftar) return;
+  const sekarang = $("format").value;
+  $("format").innerHTML = daftar.map(f => "<option>" + f + "</option>").join("");
+  if (daftar.includes(sekarang)) $("format").value = sekarang;
+}
 
 function namaFormatEn() {
   const val = $("format").value;
   return formatEn[val] || val;
+}
+
+const genreEn = {
+  "Umum": "General",
+  "Aksi / Laga": "Action",
+  "Komedi": "Comedy",
+  "Horor": "Horror",
+  "Thriller": "Thriller",
+  "Drama": "Drama",
+  "Romantis": "Romance",
+  "Fantasi": "Fantasy",
+  "Petualangan": "Adventure",
+  "Misteri": "Mystery",
+  "Keluarga": "Family"
+};
+
+function namaGenreEn() {
+  const val = $("genre").value;
+  return genreEn[val] || val;
+}
+
+function durasiKlip() {
+  if ($("durasi").value !== "manual") return $("durasi").value;
+  let detik = parseInt($("durasiManual").value, 10);
+  if (!detik || detik < 1) detik = 5;
+  if (detik > 60) detik = 60;
+  return detik + " seconds";
+}
+
+function sinkronDurasi() {
+  $("durasiManual").style.display = $("durasi").value === "manual" ? "block" : "none";
+}
+
+function renderSekatTokoh() {
+  const n = Number($("jumlahTokoh").value);
+  const lama = [...document.querySelectorAll(".tokoh-utama-input")].map(x => x.value);
+  $("sekatTokoh").innerHTML = "";
+  for (let i = 1; i <= n; i++) {
+    const kotak = document.createElement("div");
+    kotak.style.cssText = "border:1px solid #444;border-radius:12px;padding:10px;margin-top:10px";
+    const label = document.createElement("label");
+    label.textContent = "Tokoh " + i;
+    const input = document.createElement("input");
+    input.className = "tokoh-utama-input";
+    input.placeholder = "Nama dan pakaian tokoh " + i;
+    input.value = lama[i - 1] || "";
+    kotak.appendChild(label);
+    kotak.appendChild(input);
+    $("sekatTokoh").appendChild(kotak);
+  }
+}
+
+function tokohUtama() {
+  const daftar = [...document.querySelectorAll(".tokoh-utama-input")].map(x => x.value.trim()).filter(Boolean);
+  return daftar.length ? daftar.join("; ") : "the main character";
 }
 
 const gayaPilihan =
@@ -271,7 +365,7 @@ const gayaKarakterPilihan =
   + '<option>Stylized 3D</option><option>Claymation</option><option>Stop Motion</option><option>Anime</option><option>Cartoon 2D</option><option>Chibi Diorama Mini</option>'
   + '</optgroup>';
 
-const allFields = ["film","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","alat"];
+const allFields = ["film","gambar","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","genre","alat"];
 let menuAktif = menu[0];
 let namaMenuAktif = "";
 let previewSuaraUrl = "";
@@ -342,7 +436,9 @@ function terapkanMenu(m) {
     $("f-" + f).style.display = tampil.includes(f) ? "block" : "none";
   });
   $("rowRasioDurasi").style.display = (tampil.includes("rasio") || tampil.includes("durasi")) ? "grid" : "none";
+  isiFormat();
   sinkronSuara();
+  sinkronDurasi();
   validasi();
 }
 
@@ -361,6 +457,26 @@ function validasi() {
 $("film").addEventListener("input", validasi);
 
 $("suara").addEventListener("change", sinkronSuara);
+$("durasi").addEventListener("change", sinkronDurasi);
+$("jumlahTokoh").addEventListener("change", renderSekatTokoh);
+renderSekatTokoh();
+
+let previewGambarUrls = [];
+$("gambar").addEventListener("change", () => {
+  previewGambarUrls.forEach(u => URL.revokeObjectURL(u));
+  previewGambarUrls = [];
+  const row = $("gambarPreviewRow");
+  row.innerHTML = "";
+  [...$("gambar").files].slice(0, 3).forEach((f, i) => {
+    const url = URL.createObjectURL(f);
+    previewGambarUrls.push(url);
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = "Preview gambar reference " + (i + 1);
+    img.style.cssText = "width:96px;height:96px;object-fit:cover;border-radius:10px";
+    row.appendChild(img);
+  });
+});
 
 $("suaraSendiri").addEventListener("change", () => {
   const f = $("suaraSendiri").files[0];
@@ -543,41 +659,52 @@ $("btnPrompt").addEventListener("click", buatPrompt);
 function buatPrompt() {
   const nama = namaMenuAktif;
   const f = $("film").value.trim();
-  const t = $("tokoh").value.trim() || "the main character";
+  const t = tokohUtama();
   const p = $("tempat").value.trim() || "a setting that fits the story";
   const a = $("aksi").value.trim();
   const d = $("dialog").value.trim();
   const b = $("bahasa").value;
   let teks = "";
 
-  const characterLock = `Main character: ${t}. If a character reference image is attached, match that exact face, hair, outfit, body proportions, and distinctive features. If no character image is attached, first design one consistent original main character who fits "${f}" and the setting, with a clear age, face, hair, outfit, body proportions, and distinctive features, then use that exact same character in every part. Never change the face, hair, outfit, or proportions.`;
+  const characterLock = `Main character(s): ${t}. There may be one to three main characters; keep each one separate and recognizable. If character reference images are attached, match each exact face, hair, outfit, body proportions, relative heights, and distinctive features, in the same order as the attached images. If no character image is attached, first design consistent original main character(s) who fit "${f}" and the setting, each with a clear age, face, hair, outfit, body proportions, and distinctive features, then use those exact same characters in every part. Never change any face, hair, outfit, proportions, or relative heights, and never merge characters into one.`;
   const settingLock = `Setting: ${p}. If the setting details are incomplete, design the place, props, color palette, lighting, and ambience to fit "${f}", then keep them identical in every scene.`;
 
   if (nama === "Ide & Cerita") {
-    teks = `Create a complete, ready-to-produce story package for "${f}". Format: ${namaFormatEn()}. Do not assume that a character image or video clips already exist; create everything needed from the beginning.\n\n1. CHARACTER LOCK\n${characterLock} Also define any supporting characters only if the story truly needs them, each with a fixed face, hair, outfit, and voice. Include one ready-to-use English character sheet image prompt for the main character: front full body down to the shoes, side view, back view, face close-up, and three expressions, same outfit in every pose, normal proportions, plain bright background, no text, labels, logo, or watermark.\n\n2. WORLD LOCK\n${settingLock}\n\n3. STORY\nGive a clear premise, main conflict, plot twist, and a finished ending. Do not leave the story unfinished.\n\n4. SCENES AND CLIP PROMPTS\nBreak the story into short scenes. For every scene, write the location, one clear action, who speaks, one short dialogue line in ${b}, and one ready-to-use English video prompt for a vertical 9:16, 5-second clip. Every clip prompt must repeat the same main character description, outfit, setting, locked-off static camera, no zoom, one speaker with clear lip sync, everyone else silent with mouths closed, and no text, subtitles, logo, or watermark. Keep all instructions in English; only the dialogue is in ${b}.`;
+    teks = `Create a complete, ready-to-produce story package for "${f}". Format: ${namaFormatEn()}. Genre: ${namaGenreEn()}. Do not assume that a character image or video clips already exist; create everything needed from the beginning.\n\n1. CHARACTER LOCK\n${characterLock} Also define any supporting characters only if the story truly needs them, each with a fixed face, hair, outfit, and voice. Include one ready-to-use English character sheet image prompt for the main character: front full body down to the shoes, side view, back view, face close-up, and three expressions, same outfit in every pose, normal proportions, plain bright background, no text, labels, logo, or watermark.\n\n2. WORLD LOCK\n${settingLock}\n\n3. STORY\nGive a clear premise, main conflict, plot twist, and a finished ending. Do not leave the story unfinished.\n\n4. SCENES AND CLIP PROMPTS\nBreak the story into short scenes. For every scene, write the location, one clear action, who speaks, one short dialogue line in ${b}, and one ready-to-use English video prompt for a ${$("rasio").value}, ${durasiKlip()} clip in ${$("gaya").value} style. Every clip prompt must repeat the same main character description, outfit, setting, locked-off static camera, no zoom, one speaker with clear lip sync, everyone else silent with mouths closed, and no text, subtitles, logo, or watermark. Keep all instructions in English; only the dialogue is in ${b}. CONSISTENCY LOCK: keep the same face, hair, outfit, body proportions, voice, setting, props, colors, and lighting in every clip; never redesign the character or place between clips.`;
   } else if (nama === "Dunia & Lokasi") {
-    teks = `Create a complete world and location package for "${f}". Do not assume that a location image or video clips already exist; create everything needed from the beginning.\n\n1. LOCATION LOCK\n${settingLock} Describe the layout, entrance, important props, materials, color palette, time of day, lighting direction, weather, and ambience in detail.\n\n2. LOCATION IMAGE PROMPT\nInclude one ready-to-use English image prompt for a clean location reference sheet of this place: wide establishing view, closer detail view, and the main props, all with the same design and lighting. No people, no text, labels, logo, or watermark.\n\n3. VIDEO BACKGROUND PROMPT\nInclude one ready-to-use English prompt describing this exact location as the background of a video scene, including where the main character stands, camera position, lighting, and ambience, so later clips can reuse the same place without redesigning it.\n\n4. CONTINUITY RULES\nList what must never change between scenes: layout, props, colors, lighting, time of day, and ambience. Keep all instructions in English.`;
+    teks = `Create a complete world and location package for \"${f}\". Ratio: ${$("rasio").value}. Visual style: ${$("gaya").value}. Do not assume that a location image or video clips already exist; create everything needed from the beginning.\n\n1. LOCATION LOCK\n${settingLock} Describe the layout, entrance, important props, materials, color palette, time of day, lighting direction, weather, and ambience in detail.\n\n2. LOCATION IMAGE PROMPT\nInclude one ready-to-use English image prompt for a clean location reference sheet of this place in ${$("rasio").value} ratio and ${$("gaya").value} style: wide establishing view, closer detail view, and the main props, all with the same design and lighting. No people, no text, labels, logo, or watermark.\n\n3. VIDEO BACKGROUND PROMPT\nInclude one ready-to-use English prompt describing this exact location as the background of a video scene, including where the main character stands, camera position, lighting, and ambience, so later clips can reuse the same place without redesigning it.\n\n4. CONTINUITY RULES\nList what must never change between scenes: layout, props, colors, lighting, time of day, and ambience. Keep all instructions in English. CONSISTENCY LOCK: keep the same face, hair, outfit, body proportions, voice, setting, props, colors, and lighting in every clip; never redesign the character or place between clips.`;
   } else if (nama === "Suara & Musik") {
     const valSuara = $("suara").value;
     if (valSuara === "none") {
-      teks = `Create a complete voice and sound package for "${f}". Do not assume that a character image or video clips already exist.\n\n${characterLock}\n\nThere is no dialogue and no speech. Every character stays silent with mouths closed for the whole clip. Design only natural ambient sound and music that fit the scene, kept soft and never covering important action sounds. Include one ready-to-paste English sound direction block that can be inserted into a video prompt, plus a short list of sounds that must not appear, such as random voices, narration, or singing. Keep all instructions in English.`;
+      teks = `Create a complete voice and sound package for \"${f}\". Clip duration: ${durasiKlip()}. Do not assume that a character image or video clips already exist.\n\n${characterLock}\n\nThere is no dialogue and no speech. Every character stays silent with mouths closed for the whole clip. Design only natural ambient sound and music that fit the scene, kept soft and never covering important action sounds. Include one ready-to-paste English sound direction block that can be inserted into a video prompt, plus a short list of sounds that must not appear, such as random voices, narration, or singing. Keep all instructions in English. CONSISTENCY LOCK: keep the same face, hair, outfit, body proportions, voice, setting, props, colors, and lighting in every clip; never redesign the character or place between clips.`;
     } else {
       const infoSuara = deskripsiSuara() ? ` Voice: ${deskripsiSuara()}.` : " Choose one fixed voice that fits the main character and keep that same voice in every clip.";
       const bagianDialog = d ? `The exact dialogue line is: "${d}"` : `Write one short, natural dialogue line in ${b} that fits the scene, no more than 12 words.`;
-      teks = `Create a complete voice and music package for "${f}". Do not assume that a character image or video clips already exist; create everything needed from the beginning.\n\n1. CHARACTER AND VOICE LOCK\n${characterLock}${infoSuara} Define the speaking speed, tone, and emotion, and keep them identical in every clip.\n\n2. DIALOGUE\nOnly ${t} speaks, in ${b}, with clear lip sync matching every word. ${bagianDialog} Every other character stays silent with mouths closed. Never let two characters speak at the same time.\n\n3. MUSIC AND AMBIENCE\nDesign soft background music and natural ambience that fit the scene, never covering the dialogue.\n\n4. READY-TO-PASTE BLOCK\nInclude one ready-to-paste English voice direction block that can be inserted into a video prompt, covering the fixed voice, the dialogue line, lip sync timing, silent supporting characters, music, and ambience. Keep all instructions in English; only the dialogue is in ${b}.`;
+      teks = `Create a complete voice and music package for \"${f}\". Clip duration: ${durasiKlip()}. Do not assume that a character image or video clips already exist; create everything needed from the beginning.\n\n1. CHARACTER AND VOICE LOCK\n${characterLock}${infoSuara} Define the speaking speed, tone, and emotion, and keep them identical in every clip.\n\n2. DIALOGUE\nOnly ${t} speaks, in ${b}, with clear lip sync matching every word. ${bagianDialog} Every other character stays silent with mouths closed. Never let two characters speak at the same time.\n\n3. MUSIC AND AMBIENCE\nDesign soft background music and natural ambience that fit the scene, never covering the dialogue.\n\n4. READY-TO-PASTE BLOCK\nInclude one ready-to-paste English voice direction block that can be inserted into a video prompt, covering the fixed voice, the dialogue line, lip sync timing, silent supporting characters, music, and ambience. Keep all instructions in English; only the dialogue is in ${b}. CONSISTENCY LOCK: keep the same face, hair, outfit, body proportions, voice, setting, props, colors, and lighting in every clip; never redesign the character or place between clips.`;
     }
   } else if (nama === "Rakit & Tayang") {
-    teks = `Create a complete production, assembly, and publishing package for "${f}". Format: ${namaFormatEn()}. Video tool: ${$("alat").value}. Do not assume that a character image or video clips already exist; if they are not attached, create everything needed from the beginning, and if clips are attached, use those clips.\n\n1. CHARACTER LOCK\nIf no character image is attached, first design one consistent original main character who fits "${f}" and the format, with a clear name, age, face, hair, outfit, body proportions, distinctive features, and fixed voice. Include one ready-to-use English character sheet image prompt: front full body down to the shoes, side view, back view, face close-up, and three expressions, same outfit in every pose, normal proportions, plain bright background, no text, labels, logo, or watermark. If a character image is attached, match that exact character instead.\n\n2. CLIP PROMPTS\nBreak the story into short clips in story order. For every clip, write one ready-to-use English video prompt for ${$("alat").value}: vertical 9:16, 5 seconds, the same main character description and outfit, the same setting, one clear action, one speaker with one short dialogue line and clear lip sync, everyone else silent with mouths closed, locked-off static camera, no zoom, and no text, subtitles, logo, or watermark.\n\n3. ASSEMBLY AND PUBLISHING\nThen give the final clip order, subtitle text for every clip, one strong posting title, one caption, and a posting checklist covering clip order, subtitle spelling, clean final frames, cover image, title, and caption. Keep all instructions in English.`;
+    const berkasGambar = [...$("gambar").files].slice(0, 3);
+    const infoGambar = berkasGambar.length
+      ? `Character reference images are attached in this exact order: ${berkasGambar.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}. Match each exact face, hair, outfit, and distinctive features in every clip, and attach those same images again in the same order when generating each clip.`
+      : `No character image is attached, so first create the character image yourself from the character lock below, then reuse that exact same character in every clip.`;
+    const valSuaraRakit = $("suara").value;
+    const infoDialogRakit = valSuaraRakit === "none"
+      ? `There is no dialogue in any clip; every character stays silent with mouths closed, with only natural ambient sound and soft music.`
+      : (d
+        ? `Only ${t} speaks, in ${b}${deskripsiSuara() ? ", voice: " + deskripsiSuara() : ", with one fixed voice that fits the character"}, with clear lip sync. Use this exact dialogue line in the fitting clip: "${d}" Every other clip uses one short line in ${b} or silence, and every other character stays silent with mouths closed.`
+        : `Only ${t} speaks, in ${b}${deskripsiSuara() ? ", voice: " + deskripsiSuara() : ", with one fixed voice that fits the character"}, with clear lip sync, one short line per clip, no more than 12 words. Every other character stays silent with mouths closed.`);
+    teks = `Create a complete production, assembly, and publishing package for "${f}". Format: ${namaFormatEn()}. Genre: ${namaGenreEn()}. Video tool: ${$("alat").value}. Ratio: ${$("rasio").value}. Clip duration: ${durasiKlip()} per clip. Visual style: ${$("gaya").value}. Do not assume that a character image or video clips already exist; if they are not attached, create everything needed from the beginning, and if clips are attached, use those clips.\n\n1. CHARACTER IMAGE AND LOCK\n${infoGambar}\n${characterLock} Include one ready-to-use English character sheet image prompt: front full body down to the shoes, side view, back view, face close-up, and three expressions, same outfit in every pose, normal proportions, plain bright background, no text, labels, logo, or watermark. Also include one Start Frame image prompt: one front full-body pose down to the shoes in the setting, as the opening image of the first clip.\n\n2. WORLD LOCK\n${settingLock}\n\n3. DIALOGUE AND VOICE\n${infoDialogRakit}\n\n4. CLIP PROMPTS\nBreak the story into short clips in story order. For every clip, write one ready-to-use English video prompt for ${$("alat").value}: ${$("rasio").value}, ${durasiKlip()}, ${$("gaya").value} style, the same main character description and outfit, the same setting, one clear action, clear lip sync for the speaker, locked-off static camera, no zoom, and no text, subtitles, logo, or watermark.\n\n5. ASSEMBLY AND PUBLISHING\nThen give the final clip order, subtitle text for every clip, one strong posting title, one caption, and a posting checklist covering clip order, subtitle spelling, clean final frames, cover image, title, and caption. Keep all instructions in English; only the dialogue is in ${b}. CONSISTENCY LOCK: keep the same face, hair, outfit, body proportions, voice, setting, props, colors, and lighting in every clip; never redesign the character or place between clips.`;
   } else if (nama === "Cek & Evaluasi") {
-    teks = `Check and evaluate the attached video for "${f}" with ${t}. Watch the whole clip before judging.\n\n1. CHARACTER CONSISTENCY\nIf a face photo or character sheet is attached, compare the face, hair, outfit, body proportions, and distinctive features in the video against it frame by frame. If no reference is attached, judge consistency inside the video itself and describe the main character from the clearest frame: age, face, hair, outfit, and distinctive features.\n\n2. PERFORMANCE AND CONTINUITY\nCheck lip sync against every spoken word, whether only one character speaks at a time, whether supporting characters stay silent with mouths closed, the action, props, location, lighting, camera movement, and whether the clip connects cleanly with the previous scene. Check the final frame: it must be clean, with no subtitles, random text, logo, or watermark.\n\n3. VERDICT AND FIX\nGive a clear verdict for this clip: pass, or redo. List every problem you found in simple words. If the clip fails, write one corrected, complete, ready-to-use English video prompt for this clip only, repeating the full main character description, outfit, setting, one action, the original dialogue in its original language, clear lip sync, locked-off static camera, no zoom, and no text, subtitles, logo, or watermark. Do not ask to redo clips that already pass. Keep all instructions in English.`;
+    teks = `Check and evaluate the attached video for "${f}" with ${t}. Watch the whole clip before judging.\n\n1. CHARACTER CONSISTENCY\nIf a face photo or character sheet is attached, compare the face, hair, outfit, body proportions, and distinctive features in the video against it frame by frame. If no reference is attached, judge consistency inside the video itself and describe the main character from the clearest frame: age, face, hair, outfit, and distinctive features.\n\n2. PERFORMANCE AND CONTINUITY\nCheck lip sync against every spoken word, whether only one character speaks at a time, whether supporting characters stay silent with mouths closed, the action, props, location, lighting, camera movement, and whether the clip connects cleanly with the previous scene. Check the final frame: it must be clean, with no subtitles, random text, logo, or watermark.\n\n3. VERDICT AND FIX\nGive a clear verdict for this clip: pass, or redo. List every problem you found in simple words. If the clip fails, write one corrected, complete, ready-to-use English video prompt for this clip only, repeating the full main character description, outfit, setting, one action, the original dialogue in its original language, clear lip sync, locked-off static camera, no zoom, and no text, subtitles, logo, or watermark. Do not ask to redo clips that already pass. Keep all instructions in English. CONSISTENCY LOCK: keep the same face, hair, outfit, body proportions, voice, setting, props, colors, and lighting in every clip; never redesign the character or place between clips.`;
   } else {
     const menuEn = { "Mulai Cepat": "Quick Start", "Adegan": "Scene", "Gambar & Video": "Image & Video", "Format Viral": "Viral Format" };
     const barisInfo = [`${menuEn[nama] || nama} — ${f}`];
     if (fieldAktif("format")) barisInfo.push(`Format: ${namaFormatEn()}`);
+    if (fieldAktif("genre")) barisInfo.push(`Genre: ${namaGenreEn()}`);
     if (fieldAktif("alat")) barisInfo.push(`Video tool: ${$("alat").value}`);
 
     const rasio = fieldAktif("rasio") ? $("rasio").value : "Vertical 9:16";
-    const durasi = fieldAktif("durasi") ? $("durasi").value : "5 seconds";
+    const durasi = fieldAktif("durasi") ? durasiKlip() : "5 seconds";
     const gaya = fieldAktif("gaya") ? $("gaya").value : "realistic cinematic live action";
 
     let pembuka = "Create one complete video clip from the beginning; do not assume that a character image already exists.";
@@ -585,7 +712,11 @@ function buatPrompt() {
     if (nama === "Gambar & Video") pembuka = "Create one complete video clip with a clear opening frame composition; do not assume that a character image or start frame already exists.";
     if (nama === "Format Viral") pembuka = "Create one complete viral-format video clip with a strong visual hook in the first second and a clean final frame; do not assume that a character image already exists.";
 
-    let body = `${pembuka}\n\n${rasio} video, ${durasi}, ${gaya}.\n\n${characterLock}\n\n${settingLock}\n\nThe main character is fully visible in the opening frame, standing in the setting, with normal head and body proportions.`;
+    const berkasGambarVideo = fieldAktif("gambar") ? [...$("gambar").files].slice(0, 3) : [];
+    const infoGambarVideo = berkasGambarVideo.length
+      ? `Character reference images are attached in this exact order: ${berkasGambarVideo.map((g, i) => "image " + (i + 1) + " (" + g.name + ")").join(", ")}. Match each exact face, hair, outfit, body proportions, relative heights, and distinctive features, and attach those same images again in the same order for every following clip.`
+      : `No character image is attached; design one consistent original main character from the character lock below and reuse that exact same character, outfit, and setting in every following clip without redesigning them.`;
+    let body = `${pembuka}\n\n${rasio} video, ${durasi}, ${gaya}.\n\n${infoGambarVideo}\n\n${characterLock}\n\n${settingLock}\n\nThe main character(s) are fully visible in the opening frame, standing in the setting, with normal head and body proportions and clear relative heights.`;
     if (fieldAktif("aksi")) body += ` One clear action only: ${a || "the main character stands still and looks at the camera"}. Do not add extra actions, do not walk toward the camera, and do not leave the frame.`;
     if (fieldAktif("dialog")) {
       const valSuara = fieldAktif("suara") ? $("suara").value : "auto";
@@ -600,7 +731,7 @@ function buatPrompt() {
         }
       }
     }
-    body += ` Locked-off static camera, no zoom, no camera shake. Keep the same face, hair, outfit, setting, and lighting for the whole clip. No extra people, no text, subtitles, logo, or watermark.`;
+    body += ` Locked-off static camera, no zoom, no camera shake. Keep the same face, hair, outfit, setting, and lighting for the whole clip. No extra people, no text, subtitles, logo, or watermark. CONSISTENCY LOCK: keep the same face, hair, outfit, body proportions, relative heights, voice, setting, props, colors, and lighting in every clip; never redesign the character or place between clips.`;
 
     teks = (fungsi[nama] ? fungsi[nama] + "\n\n" : "") + barisInfo.join("\n") + "\n\n" + body;
   }
