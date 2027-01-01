@@ -119,6 +119,7 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
       <div id="sekatKarakter"></div>
       <button type="button" class="action" id="btnKarakter">Buat Prompt Karakter</button>
       <button type="button" class="action" id="btnSimpanKarakter" style="display:none">Penyimpanan Karakter Foto</button>
+      <div id="notifRiwayat" style="display:none;margin-top:10px;padding:10px 14px;border-radius:999px;background:#f0c451;color:#111;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Otomatis riwayat tersimpan</div>
       <div class="card" id="kotakPenyimpanan" style="margin-top:12px;display:none">
         <b>Penyimpanan Karakter Foto</b>
         <div id="galeriKarakter" style="margin-top:8px"></div>
@@ -1063,7 +1064,7 @@ function renderGaleri(){
   const el=$("galeriKarakter"); if(!el) return;
   const daftar=bacaGaleri();
   el.innerHTML=daftar.length?daftar.map((g,i)=>'<div style="display:flex;gap:10px;align-items:center;margin:8px 0">'+(g.foto?'<img src="'+g.foto+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px">':'')+'<div style="flex:1"><b>'+escapeHtml(g.nama||("Karakter "+(i+1)))+'</b><div style="font-size:12.5px;opacity:.8">'+escapeHtml(g.waktu||"")+'</div></div><button type="button" class="btn-small pakai-galeri" data-i="'+i+'">Pakai</button><button type="button" class="btn-small hapus-galeri" data-i="'+i+'">Hapus</button></div>').join(""):"Belum ada karakter tersimpan.";
-  el.querySelectorAll(".pakai-galeri").forEach(btn=>btn.addEventListener("click",async()=>{ const g=bacaGaleri()[Number(btn.dataset.i)]; if(!g) return; karakterData[0]={nama:g.nama||"",usia:g.usia||"",kostum:g.kostum||"",rambut:g.rambut||"",rambutManual:g.rambutManual||"",suara:g.suara||"",gaya:g.gaya||"Photorealistic",file:null,url:""}; if(g.foto){ try{ const bagian=g.foto.split(","); const bin=atob(bagian[1]); const arr=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j); const blob=new Blob([arr],{type:"image/jpeg"}); karakterData[0].file=new File([blob],"karakter.jpg",{type:"image/jpeg"}); karakterData[0].url=g.foto; }catch(e){} } $("jumlah").value="1"; lewatiSimpanKarakter=true; buatSekat(); window.scrollTo({top:0,behavior:"smooth"}); const toast=$("toast"); toast.textContent="Karakter "+(g.nama||"")+" dipakai"; toast.style.display="block"; setTimeout(()=>{toast.style.display="none";},2500); }));
+  el.querySelectorAll(".pakai-galeri").forEach(btn=>btn.addEventListener("click",()=>{ const g=bacaGaleri()[Number(btn.dataset.i)]; if(!g) return; karakterData[0]={nama:g.nama||"",usia:g.usia||"",kostum:g.kostum||"",rambut:g.rambut||"",rambutManual:g.rambutManual||"",suara:g.suara||"",gaya:g.gaya||"Photorealistic",file:null,url:g.foto||""}; if(g.foto){ try{ const bagian=g.foto.split(","); const bin=atob(bagian[1]); const arr=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j); karakterData[0].file=new File([new Blob([arr],{type:"image/jpeg"})],"karakter.jpg",{type:"image/jpeg"}); }catch(e){} } $("jumlah").value="1"; lewatiSimpanKarakter=true; buatSekat(); const set=(sel,val)=>{ const e=document.querySelector(sel); if(e) e.value=val||""; }; set(".nama-karakter",g.nama); set(".usia-karakter",g.usia); set(".kostum-karakter",g.kostum); set(".rambut-karakter",g.rambut); set(".rambut-manual-karakter",g.rambutManual); set(".suara-karakter",g.suara); set(".gaya-karakter",g.gaya); const img=document.querySelector(".preview-karakter"); if(img&&g.foto){ img.src=g.foto; img.style.display="block"; } const hb=document.querySelector(".hapus-foto"); if(hb&&g.foto) hb.style.display="inline-block"; validasiKarakter(); window.scrollTo({top:0,behavior:"smooth"}); const toast=$("toast"); toast.textContent="Karakter "+(g.nama||"")+" dipakai"; toast.style.display="block"; setTimeout(()=>{toast.style.display="none";},2500); }));
   el.querySelectorAll(".hapus-galeri").forEach(btn=>btn.addEventListener("click",()=>{ const daftar=bacaGaleri(); daftar.splice(Number(btn.dataset.i),1); try{localStorage.setItem(GALERI_KEY,JSON.stringify(daftar));}catch(e){} renderGaleri(); }));
 }
 let pesanSimpan="Foto tersimpan di penyimpanan karakter";
@@ -1078,10 +1079,10 @@ $("btnSimpanKarakter").addEventListener("click",async()=>{
     daftar.unshift({nama:k.nama,usia:k.usia,kostum:k.kostum,rambut:k.rambut,rambutManual:k.rambutManual,suara:k.suara,gaya:k.gaya,foto:foto,waktu:new Date().toLocaleString("id-ID")});
   }
   try{ localStorage.setItem(GALERI_KEY,JSON.stringify(daftar.slice(0,24))); }catch(e){ alert("Penyimpanan HP penuh, hapus karakter lama dulu."); return; }
-  renderGaleri(); $("kotakPenyimpanan").style.display="block";
+  renderGaleri(); const nr=$("notifRiwayat"); nr.textContent="Otomatis riwayat tersimpan"; nr.style.display="block"; setTimeout(()=>{nr.style.display="none";},2500);
   const toast=$("toast"); toast.textContent=pesanSimpan; pesanSimpan="Foto tersimpan di penyimpanan karakter"; toast.style.display="block"; setTimeout(()=>{toast.style.display="none";},2500);
 });
-renderGaleri(); if(bacaGaleri().length) $("kotakPenyimpanan").style.display="block";
+renderGaleri();
 $("btnKarakter").addEventListener("click",()=>{
   pesanSimpan="Otomatis riwayat karakter sheet tersimpan"; $("btnSimpanKarakter").click();
   simpanKarakterSaatIni();
