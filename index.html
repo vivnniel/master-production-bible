@@ -27,7 +27,7 @@ button.action{margin:16px 8px 0 0;background:#c9a227;color:#111;border:0;border-
 button.action:disabled{opacity:.45;cursor:not-allowed}
 button.btn-small{margin:8px 8px 0 0;background:#2a2a2a;color:#f5f0e6;border:1px solid #555;border-radius:8px;padding:8px 12px;font-size:13.5px;font-weight:600;cursor:pointer}
 pre{white-space:pre-wrap;background:#1d1d1d;border:1px solid #444;border-radius:10px;padding:14px;line-height:1.5;word-break:break-word}
-.toolbar-head{display:flex;justify-content:center;gap:24px;margin-top:14px}
+.toolbar-head{display:flex;justify-content:center;gap:28px;margin-top:14px}.toolbar-label{letter-spacing:.3px}#riwayatPanel{margin-top:16px;text-align:left}#riwayatPanel b{font-size:18px;letter-spacing:.3px}
 .toolbar-item{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px}
 .toolbar-label{font-size:12.5px;font-weight:600;color:#f5f0e6;opacity:.85;text-align:center;line-height:1}
 button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
@@ -70,6 +70,15 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
       <button type="button" class="action btn-icon" id="btnPanduan" title="Info" aria-label="Info"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></button>
       <span class="toolbar-label">Info</span>
     </div>
+    <div class="toolbar-item">
+      <button type="button" class="action btn-icon" id="btnRiwayat" title="Riwayat" aria-label="Riwayat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/><polyline points="12 7 12 12 15 15"/></svg></button>
+      <span class="toolbar-label">Riwayat</span>
+    </div>
+  </div>
+  <div id="riwayatPanel" style="display:none">
+    <b>Riwayat Prompt</b>
+    <div id="riwayatPrompt" style="margin-top:8px"></div>
+    <button type="button" class="btn-small" id="btnHapusRiwayat" style="margin-top:8px">Hapus Riwayat</button>
   </div>
   <div id="panduan">
     <b>Panduan Penggunaan</b>
@@ -393,11 +402,7 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
     <h2 id="judulPrompt">Prompt</h2>
     <div id="catatanPrompt" class="card" style="display:none;margin:10px 0"></div>
     <div id="promptLayar"></div>
-    <div class="card" style="margin-top:14px">
-      <b>Riwayat Prompt</b>
-      <div id="riwayatPrompt" style="margin-top:8px"></div>
-      <button type="button" class="btn-small" id="btnHapusRiwayat" style="margin-top:8px">Hapus Riwayat</button>
-    </div>
+
     <div class="btn-row">
       <button type="button" class="action" data-salin="Flow">🎬 Salin Prompt Flow</button>
       <button type="button" class="action" data-salin="Veo">🎬 Salin Prompt Veo</button>
@@ -561,6 +566,7 @@ $("btnRefresh").addEventListener("click",()=>{
   location.reload();
 });
 $("btnPanduan").addEventListener("click",()=>{ const p=$("panduan"); p.style.display=p.style.display==="block"?"none":"block"; });
+$("btnRiwayat").addEventListener("click",()=>{ const p=$("riwayatPanel"); const buka=p.style.display!=="block"; p.style.display=buka?"block":"none"; $("menu").style.display=buka?"none":""; $("layarForm").style.display=buka?"none":"block"; $("layarPrompt").style.display="none"; if(buka) renderRiwayat(); });
 function escapeHtml(str){ return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function getNamaMenu(m){ return m.replace(/^[^A-Za-z0-9]+/,"").trim(); }
 function fieldAktif(f){ return (fieldMenu[namaMenuAktif]||[]).includes(f); }
@@ -802,7 +808,7 @@ function bacaRiwayat(){ try{ return JSON.parse(localStorage.getItem(RIWAYAT_KEY)
 function renderRiwayat(){
   const el=$("riwayatPrompt"); if(!el) return;
   const daftar=bacaRiwayat();
-  el.innerHTML=daftar.length?daftar.map((r,i)=>'<button type="button" class="btn-small riwayat-item" data-i="'+i+'" style="display:block;width:100%;text-align:left;margin:4px 0">'+escapeHtml(r.judul)+' — '+escapeHtml(r.waktu)+'</button>').join(""):"Belum ada riwayat.";
+  el.innerHTML=daftar.length?daftar.map((r,i)=>'<div class="card" style="margin:8px 0"><b>'+escapeHtml(r.judul)+'</b><div style="font-size:12.5px;opacity:.8">'+escapeHtml(r.waktu)+'</div><textarea readonly style="width:100%;min-height:140px;margin-top:6px">'+escapeHtml(r.teks)+'</textarea><button type="button" class="btn-small riwayat-item" data-i="'+i+'" style="margin-top:6px">Buka Prompt Ini</button></div>').join(""):"Belum ada riwayat.";
   el.querySelectorAll(".riwayat-item").forEach(btn=>btn.addEventListener("click",()=>{ const r=bacaRiwayat()[Number(btn.dataset.i)]; if(r) tampilPrompt(r.judul,r.teks,true); }));
 }
 function tampilPrompt(judul,teks,dariRiwayat){
