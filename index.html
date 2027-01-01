@@ -322,7 +322,7 @@ const menu = ["⚡ Mulai Cepat","💡 Ide Cerita","👤 Karakter","🌍 Tempat &
 const fungsi = {"Mulai Cepat":"Quick start: one clip test.","Ide Cerita":"Story idea and episode outline.","Tempat & Suasana":"World and location lock: place, props, color, lighting, ambience.","Adegan":"Scene: one action, one short dialogue, consistent camera.","Gambar & Video":"Image and video generation prompt.","Suara":"Voice and music direction: one speaker, clear lip sync, no background music over dialogue.","Format Viral":"Viral format content.","Susun & Posting":"Assembly and publishing order.","Cek Hasil":"Check face consistency, lip sync, and continuity; redo only the failed clip."};
 const fieldMenu = {"Mulai Cepat":["film","gambar","tokoh","tempat","aksi","dialog","bahasa","suara","rasio","durasi","gaya","format","genre","sempurna","alat"],"Ide Cerita":["film","premis","gambar","tokoh","tempat","bahasa","rasio","durasi","gaya","format","genre"],"Karakter":[],"Tempat & Suasana":["film","tempat","waktu","rasio","gaya"],"Adegan":["film","gambar","tokoh","tempat","waktu","aksi","dialog","bahasa","suara","rasio","durasi","shot","gaya","genre","alat"],"Gambar & Video":["film","gambar","tokoh","tempat","waktu","aksi","dialog","bahasa","suara","rasio","durasi","shot","gaya","format","genre","alat"],"Suara":["film","tokoh","dialog","bahasa","suara","sfx","durasi"],"Format Viral":["film","gambar","tokoh","tempat","hook","dialog","bahasa","rasio","durasi","gaya","format","alat"],"Susun & Posting":["film","gambar","rasio","durasi","format","genre","alat"],"Cek Hasil":["film","tokoh"]};
 const tujuan = {Flow:"https://labs.google/fx/tools/flow",Veo:"https://labs.google/fx/tools/flow",Kling:"https://klingai.com/",Seedance:"https://dreamina.capcut.com/",Hailuo:"https://hailuoai.video/",Runway:"https://runwayml.com/",Gemini:"https://gemini.google.com/app",ChatGPT:"https://chatgpt.com/","Meta AI":"https://www.meta.ai/"};
-const formatEn = {"Film Pendek":"Short Film / Animation","Drama Berseri":"Multi-Episode Drama Series","Podcast Berdua":"Podcast / Two-Person Dialogue","Edukasi Visual":"Educational / Visual Facts","Promosi Produk":"Product Promotion / Affiliate Ad","Makanan Hidup":"Living Objects / Talking Food","ASMR":"Visual ASMR / Satisfying","Miniatur":"Miniature / Diorama","Iklan UMKM":"Client Service / Small Business Ad","Perakitan dan Restorasi":"Assembly / Build & Restoration","Wajah Setengah":"Split Face Portrait","Ikuti Gerakan Video":"Motion Control / Follow Video Movement","Restorasi Mainan":"Toy Restoration","Bayi Diajak Ngobrol":"Funny Talking Baby","Orang Lidi Bercerita":"Stick Figure Story","Balik ke Zaman Dulu":"Back to the Past","Tokoh AI Ngevlog":"AI Vlogger","Dulu dan Sekarang":"Then and Now","Nyanyi di Dunia Dongeng":"Singing in a Fairy Tale","Boneka Serem":"Scary Doll","Muka Polos Tanpa Makeup":"Bare Face, No Makeup"};
+const formatEn = {"Film Pendek":"Short Film / Animation","Drama Berseri":"Multi-Episode Drama Series","Podcast Berdua":"Podcast / Two-Person Dialogue","Edukasi Visual":"Educational / Visual Facts","Promosi Produk":"Product Promotion / Affiliate Ad","Makanan Hidup":"Living Objects / Talking Food","ASMR":"Visual ASMR / Satisfying","Miniatur":"Miniature / Diorama","Iklan UMKM":"Client Service / Small Business Ad","Perakitan dan Restorasi":"Assembly / Build & Restoration","Wajah Setengah":"Split Face Portrait","Ikuti Gerakan Video":"Ikuti Gerakan Video","Restorasi Mainan":"Toy Restoration","Bayi Diajak Ngobrol":"Funny Talking Baby","Orang Lidi Bercerita":"Stick Figure Story","Balik ke Zaman Dulu":"Back to the Past","Tokoh AI Ngevlog":"AI Vlogger","Dulu dan Sekarang":"Then and Now","Nyanyi di Dunia Dongeng":"Singing in a Fairy Tale","Boneka Serem":"Scary Doll","Muka Polos Tanpa Makeup":"Bare Face, No Makeup"};
 const formatNonCerita = ["ASMR","Perakitan dan Restorasi","Promosi Produk","Iklan UMKM"];
 const formatMenu = {"Mulai Cepat":["Film Pendek","Drama Berseri","ASMR","Makanan Hidup","Perakitan dan Restorasi","Promosi Produk","Wajah Setengah","Ikuti Gerakan Video","Restorasi Mainan","Bayi Diajak Ngobrol","Orang Lidi Bercerita","Balik ke Zaman Dulu","Tokoh AI Ngevlog","Dulu dan Sekarang","Nyanyi di Dunia Dongeng","Boneka Serem","Muka Polos Tanpa Makeup"],"Ide Cerita":["Film Pendek","Drama Berseri","Podcast Berdua","Edukasi Visual"],"Gambar & Video":["Film Pendek","Edukasi Visual","Makanan Hidup","Miniatur","Wajah Setengah","Ikuti Gerakan Video","Restorasi Mainan"],"Format Viral":["ASMR","Makanan Hidup","Miniatur","Promosi Produk","Iklan UMKM","Perakitan dan Restorasi","Wajah Setengah","Ikuti Gerakan Video","Restorasi Mainan","Bayi Diajak Ngobrol","Orang Lidi Bercerita","Balik ke Zaman Dulu","Tokoh AI Ngevlog","Dulu dan Sekarang","Nyanyi di Dunia Dongeng","Boneka Serem","Muka Polos Tanpa Makeup"],"Susun & Posting":["Film Pendek","Drama Berseri","Promosi Produk","Iklan UMKM"]};
 function genreTampil(){ if(!fieldAktif("genre")) return false; if(fieldAktif("format") && formatNonCerita.includes($("format").value)) return false; return true; }
@@ -353,8 +353,8 @@ function renderSekatTokoh(){
     const input=document.createElement("input");
     input.className="tokoh-utama-input";
     input.placeholder="Nama, usia, pakaian tokoh "+i+" (contoh: Amel, 11 tahun, gaun putih)";
-    input.value=tokohUtamaData[i-1]||"";
-    input.addEventListener("input",()=>{tokohUtamaData[i-1]=input.value;});
+    input.value=tokohUtamaData[i]||"";
+    input.addEventListener("input",()=>{tokohUtamaData[i]=input.value;});
     kotak.appendChild(label); kotak.appendChild(input); $("sekatTokoh").appendChild(kotak);
   }
 }
@@ -558,9 +558,18 @@ $("jumlah").addEventListener("change",buatSekat);
 buatSekat();
 document.addEventListener("focusin",e=>{ if(e.target.matches("input, select")){ setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300); } });
 function tampilPrompt(judul,teks){
+  if(fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")&&!teks.includes("\n\n----------------\n\n")){
+    const tokohKarakter=fieldAktif("tokoh")?tokohUtama():"the main character(s) matching the title";
+    const tempatKarakter=fieldAktif("tempat")?($("tempat").value.trim()||"a setting that fits the story"):"a setting that fits the story";
+    const promptKarakter=`PROMPT 1 — BUAT KARAKTER DULU (ChatGPT / Gemini / Meta AI)\n${$("film").value.trim()} | Format: ${namaFormatEn()} | Gaya visual: ${$("gaya").value} | ${$("rasio").value}\n\nCreate one clean character image in ${$("gaya").value} style for the ${namaFormatEn()} format. Main character(s): ${tokohKarakter}. Setting: ${tempatKarakter}. If character reference images are attached, match each exact face, age, hair, outfit, body proportions, relative heights, and distinctive features, in the same order as the attached images; never make a child into an adult or an adult into a child. If no image is attached, design consistent original main character(s) with a clear age, face, hair, outfit, and distinctive features. Front-facing, full body down to the shoes, normal proportions, clear opening pose in the setting, ready to use as the exact Start Frame of the video. No text, subtitles, logo, or watermark.`;
+    teks=promptKarakter+"\n\n----------------\n\nPROMPT 2 — VIDEO ("+$("alat").value+"), pakai gambar karakter dari Prompt 1 sebagai Start Frame\n"+teks;
+  }
   $("judulPrompt").textContent=judul;
   const catatan=$("catatanPrompt");
-  if(namaMenuAktif==="Mulai Cepat"){
+  if(fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")){
+    catatan.innerHTML="<b>Cara pakai</b><ol><li>Prompt 1 salin ke ChatGPT, Gemini, atau Meta AI untuk membuat gambar karakternya dulu, sesuai gaya visual dan format yang dipilih.</li><li>Gambar karakter yang jadi dipakai sebagai Start Frame.</li><li>Prompt 2 salin ke "+escapeHtml($("alat").value)+" bersama gambar karakter itu, lalu generate videonya.</li></ol>";
+    catatan.style.display="block";
+  } else if(namaMenuAktif==="Mulai Cepat"){
     const pilihanAI=$("sempurna").value;
     catatan.innerHTML=pilihanAI==="tidak"?"<b>Panduan Mulai Cepat</b><ol><li>Salin prompt ini ke "+escapeHtml($("alat").value)+" bersama gambar reference-nya.</li><li>Generate videonya.</li></ol>":"<b>Panduan Mulai Cepat</b><ol><li>Sempurnakan dulu prompt ini di "+escapeHtml(pilihanAI)+" bersama gambar reference-nya.</li><li>Sesudah pas, salin prompt finalnya ke "+escapeHtml($("alat").value)+" bersama gambar yang sama.</li><li>Generate videonya.</li></ol>";
     catatan.style.display="block";
@@ -569,7 +578,7 @@ function tampilPrompt(judul,teks){
   $("promptLayar").innerHTML=bagian.map((b,i)=>{
     let h='<pre class="prompt-bagian">'+escapeHtml(b)+'</pre>';
     if(bagian.length>1){
-      if(namaMenuAktif==="Gambar & Video"&&i===1){
+      if(i===1&&fieldAktif("alat")){
         const alatDipilih=$("alat").value;
         h+='<div class="btn-row-spaced"><button type="button" class="action salin-bagian" data-i="'+i+'" data-app="'+escapeHtml(alatDipilih)+'">🎬 Salin Prompt '+escapeHtml(alatDipilih)+'</button></div>';
       } else {
@@ -579,7 +588,7 @@ function tampilPrompt(judul,teks){
     return h;
   }).join("");
   document.querySelectorAll(".salin-bagian").forEach(btn=>{
-    btn.addEventListener("click",()=>{ salinTeks(bagian[Number(btn.dataset.i)],btn); window.open(tujuan[btn.dataset.app],"_blank","noopener"); });
+    btn.addEventListener("click",()=>{ window.open(tujuan[btn.dataset.app],"_blank","noopener"); salinTeks(bagian[Number(btn.dataset.i)],btn); });
   });
   $("layarForm").style.display="none";
   $("layarPrompt").style.display="block";
@@ -635,7 +644,7 @@ $("sempurna").addEventListener("change",()=>{ saringTombol(); simpanState(); });
 $("btnPromptGambar").addEventListener("click",()=>{ modeGV="gambar"; simpanState(); buatPrompt(); });
 $("btnPromptVideo").addEventListener("click",()=>{ modeGV="video"; simpanState(); buatPrompt(); });
 document.querySelectorAll("[data-salin]").forEach(b=>{
-  b.addEventListener("click",()=>{ const teks=[...document.querySelectorAll(".prompt-bagian")].map(p=>p.textContent).join("\n\n"); salinTeks(teks,b); window.open(tujuan[b.dataset.salin],"_blank","noopener"); });
+  b.addEventListener("click",()=>{ const teks=[...document.querySelectorAll(".prompt-bagian")].map(p=>p.textContent).join("\n\n"); window.open(tujuan[b.dataset.salin],"_blank","noopener"); salinTeks(teks,b); });
 });
 $("btnPrompt").addEventListener("click",buatPrompt);
 function buatPrompt(){
@@ -741,7 +750,7 @@ function buatPrompt(){
     const infoGambarViral=berkasViral.length?`Reference images attached in order: ${berkasViral.map((g,i)=>"image "+(i+1)+" ("+g.name+")").join(", ")}. Match exact appearance and props.`:`No reference image attached; design crisp, scroll-stopping original visuals matching "${f}" and keep them consistent throughout the clip.`;
     const hookText=hk?hk:"an immediate eye-catching motion, reveal, or close-up visual surprise fitting the format";
     const dialogViral=d?`Only ${t} speaks in ${b}, with clear lip sync matching every word: "${d}" Every other character stays silent with mouths closed. Keep satisfying SFX and ambience soft under the dialogue.`:`Keep audio crisp with natural satisfying SFX and ambience fitting ${namaFormatEn()} (no long dialogue or voiceover clutter).`;
-    teks=`Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n${infoGambarViral}\n\nSubject & environment: ${characterLock} ${settingLock} Keep the subject and background identical throughout the clip.\n\nSHORT-FORM VIRAL BEAT STRUCTURE:\n- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n- ENDING / LOOP: Finish on a clean, crisp final frame suitable for seamless replay or looping.\n\nAUDIO: ${dialogViral}\n\nStable dynamic framing, crisp focus, high visual contrast, no shaky cam, no random text, subtitles, logo, or watermark. ${konsistensiLock(!d)}`;
+    teks=`Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n${infoGambarViral}\n\nSubject & environment: ${characterLock} ${settingLock} Keep the subject and background identical throughout the clip.\n\nSHORT-FORM VIRAL BEAT STRUCTURE:\n- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n- ENDING / LOOP: Finish on a clean, crisp final frame suitable for seamless replay or looping.\n\nAUDIO: ${dialogViral}\n\nStable dynamic framing, crisp focus, high visual contrast, no shaky cam, no random text, subtitles, logo, or watermark. ${konsistensiLock(false)}`;
   } else {
     const menuEn={"Mulai Cepat":"Quick Start","Adegan":"Scene","Gambar & Video":"Image & Video","Format Viral":"Viral Format"};
     const barisInfo=[`${menuEn[nama]||nama} — ${f}`];
@@ -850,7 +859,6 @@ function muatState(){
     }
     if(Array.isArray(data.tokohUtamaData)){ tokohUtamaData=data.tokohUtamaData.slice(0,3); }
     else if(Array.isArray(data.tokohList)){ tokohUtamaData=data.tokohList.slice(0,3); }
-    renderSekatTokoh();
     if(data.menu){
       const btn=[...document.querySelectorAll("nav button")].find(b=>b.textContent===data.menu);
       if(btn) pilihMenu(data.menu,btn);
