@@ -118,9 +118,9 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
       <select id="jumlah"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
       <div id="sekatKarakter"></div>
       <button type="button" class="action" id="btnKarakter">Buat Prompt Karakter</button>
-      <button type="button" class="action" id="btnSimpanKarakter" style="display:none">Penyimpanan Karakter Foto</button>
+      <button type="button" class="action" id="btnSimpanKarakter" style="display:none">Riwayat Penyimpanan</button>
       <div class="card" id="kotakPenyimpanan" style="margin-top:12px;display:none">
-        <b>Penyimpanan Karakter Foto</b>
+        <b>Riwayat Penyimpanan</b>
         <div id="galeriKarakter" style="margin-top:8px"></div>
       </div>
     </div>
@@ -539,8 +539,9 @@ function renderSekatTokoh(){
     const input=document.createElement("input");
     input.className="tokoh-utama-input";
     input.placeholder="Nama, usia, pakaian tokoh "+i;
-    input.value=tokohUtamaData[i]||"";
-    input.addEventListener("input",()=>{tokohUtamaData[i]=input.value;});
+    const idx=i-1;
+    input.value=tokohUtamaData[idx]||"";
+    input.addEventListener("input",()=>{tokohUtamaData[idx]=input.value;});
     kotak.appendChild(label); kotak.appendChild(input); $("sekatTokoh").appendChild(kotak);
   }
 }
@@ -821,7 +822,17 @@ function tampilPrompt(judul,teks,dariRiwayat){
   const arahanEM=[];
   if(fieldAktif("pandangan")&&$("pandangan").value) arahanEM.push("Gaze lock: "+$("pandangan").value+"; heads stay still, only mouths move when speaking.");
   if(fieldAktif("ekspresi")&&$("ekspresi").value) arahanEM.push("Expression: every main character shows a "+$("ekspresi").value+" for the whole clip.");
-  arahanEM.push("Voice lock: each character keeps exactly the same voice, pitch, accent, and speaking speed in every scene; never swap or change voices between scenes. Lip sync lock: only the speaking character's mouth moves, exactly matching every word and syllable; every other mouth stays fully closed.");
+  const formatTanpaDialog=["Restorasi Mainan","ASMR","Perakitan dan Restorasi"];
+  const menuTanpaDialog=["Tempat & Suasana","Cek Hasil","Karakter"];
+  const heningAktif=(fieldAktif("suara")&&$("suara").value==="none")||menuTanpaDialog.includes(namaMenuAktif)||(fieldAktif("format")&&formatTanpaDialog.includes($("format").value));
+  const caraSaatIni=fieldAktif("caraBicara")?$("caraBicara").value:"satu";
+  if(!heningAktif){
+    if(caraSaatIni==="bersama"){
+      arahanEM.push("Voice lock: each character keeps their own fixed voice, pitch, accent, and speaking speed in every scene. Lip sync lock: all speaking characters move their mouths in unison, matching every word and syllable at the same time.");
+    } else {
+      arahanEM.push("Voice lock: each character keeps exactly the same voice, pitch, accent, and speaking speed in every scene; never swap or change voices between scenes. Lip sync lock: only the speaking character's mouth moves, exactly matching every word and syllable; every other mouth stays fully closed.");
+    }
+  }
   if(fieldAktif("musik")&&$("musik").value) arahanEM.push("Background music: "+$("musik").value+".");
   if(arahanEM.length) teks=teks+"\n\n"+arahanEM.join(" ");
   if(fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")&&!teks.includes("\n\n----------------\n\n")){
@@ -1023,7 +1034,7 @@ function buatPrompt(){
     const infoGambarViral=berkasViral.length?`Reference images attached in order: ${berkasViral.map((g,i)=>"image "+(i+1)+" ("+g.name+")").join(", ")}. Match exact appearance and props.`:`No reference image attached; design crisp, scroll-stopping original visuals matching "${f}" and keep them consistent throughout the clip.`;
     const hookText=hk?hk:"an immediate eye-catching motion, reveal, or close-up visual surprise fitting the format";
     const dialogViral=(d||caraBicaraAktif!=="satu")?arahanBicara(t,d,b,"")+" Keep satisfying SFX and ambience soft under the dialogue.":`Keep audio crisp with natural satisfying SFX and ambience fitting ${namaFormatEn()} (no long dialogue or voiceover clutter).`;
-    teks=`Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n${infoGambarViral}\n\nSubject & environment: ${characterLock} ${settingLock} Keep the subject and background identical throughout the clip.\n\nSHORT-FORM VIRAL BEAT STRUCTURE:\n- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n- ENDING / LOOP: Finish on a clean, crisp final frame suitable for seamless replay or looping.\n\nAUDIO: ${dialogViral}\n\nCamera: "+kamera+" Stable dynamic framing, crisp focus, high visual contrast, no shaky cam, no random text, subtitles, logo, or watermark. ${konsistensiLock(false)}`;
+    teks=`Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n${infoGambarViral}\n\nSubject & environment: ${characterLock} ${settingLock} Keep the subject and background identical throughout the clip.\n\nSHORT-FORM VIRAL BEAT STRUCTURE:\n- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n- ENDING / LOOP: Finish on a clean, crisp final frame suitable for seamless replay or looping.\n\nAUDIO: ${dialogViral}\n\nCamera: ${kamera} Stable dynamic framing, crisp focus, high visual contrast, no shaky cam, no random text, subtitles, logo, or watermark. ${konsistensiLock(false)}`;
   } else {
     const menuEn={"Mulai Cepat":"Quick Start","Adegan":"Scene","Gambar & Video":"Image & Video","Format Viral":"Viral Format"};
     const barisInfo=[`${menuEn[nama]||nama} — ${f}`];
@@ -1062,10 +1073,10 @@ function renderGaleri(){
   const el=$("galeriKarakter"); if(!el) return;
   const daftar=bacaGaleri();
   el.innerHTML=daftar.length?daftar.map((g,i)=>'<div style="display:flex;gap:10px;align-items:center;margin:8px 0">'+(g.foto?'<img src="'+g.foto+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px">':'')+'<div style="flex:1"><b>'+escapeHtml(g.nama||("Karakter "+(i+1)))+'</b><div style="font-size:12.5px;opacity:.8">'+escapeHtml(g.waktu||"")+'</div></div><button type="button" class="btn-small pakai-galeri" data-i="'+i+'">Pakai</button><button type="button" class="btn-small hapus-galeri" data-i="'+i+'">Hapus</button></div>').join(""):"Belum ada karakter tersimpan.";
-  el.querySelectorAll(".pakai-galeri").forEach(btn=>btn.addEventListener("click",async()=>{ const g=bacaGaleri()[Number(btn.dataset.i)]; if(!g) return; karakterData[0]={nama:g.nama||"",usia:g.usia||"",kostum:g.kostum||"",rambut:g.rambut||"",rambutManual:g.rambutManual||"",suara:g.suara||"",gaya:g.gaya||"Photorealistic",file:null,url:""}; if(g.foto){ try{ const blob=await (await fetch(g.foto)).blob(); karakterData[0].file=new File([blob],"karakter.jpg",{type:blob.type||"image/jpeg"}); karakterData[0].url=URL.createObjectURL(blob); }catch(e){} } $("jumlah").value="1"; renderSekatKarakter(); }));
+  el.querySelectorAll(".pakai-galeri").forEach(btn=>btn.addEventListener("click",async()=>{ const g=bacaGaleri()[Number(btn.dataset.i)]; if(!g) return; karakterData[0]={nama:g.nama||"",usia:g.usia||"",kostum:g.kostum||"",rambut:g.rambut||"",rambutManual:g.rambutManual||"",suara:g.suara||"",gaya:g.gaya||"Photorealistic",file:null,url:""}; if(g.foto){ try{ const blob=await (await fetch(g.foto)).blob(); karakterData[0].file=new File([blob],"karakter.jpg",{type:blob.type||"image/jpeg"}); karakterData[0].url=URL.createObjectURL(blob); }catch(e){} } $("jumlah").value="1"; buatSekat(); }));
   el.querySelectorAll(".hapus-galeri").forEach(btn=>btn.addEventListener("click",()=>{ const daftar=bacaGaleri(); daftar.splice(Number(btn.dataset.i),1); try{localStorage.setItem(GALERI_KEY,JSON.stringify(daftar));}catch(e){} renderGaleri(); }));
 }
-let pesanSimpan="Foto tersimpan di penyimpanan karakter";
+let pesanSimpan="Tersimpan di riwayat penyimpanan";
 $("btnSimpanKarakter").addEventListener("click",async()=>{
   simpanKarakterSaatIni();
   const n=Number($("jumlah").value);
@@ -1078,7 +1089,7 @@ $("btnSimpanKarakter").addEventListener("click",async()=>{
   }
   try{ localStorage.setItem(GALERI_KEY,JSON.stringify(daftar.slice(0,24))); }catch(e){ alert("Penyimpanan HP penuh, hapus karakter lama dulu."); return; }
   renderGaleri(); $("kotakPenyimpanan").style.display="block";
-  const toast=$("toast"); toast.textContent=pesanSimpan; pesanSimpan="Foto tersimpan di penyimpanan karakter"; toast.style.display="block"; setTimeout(()=>{toast.style.display="none";},2500);
+  const toast=$("toast"); toast.textContent=pesanSimpan; pesanSimpan="Tersimpan di riwayat penyimpanan"; toast.style.display="block"; setTimeout(()=>{toast.style.display="none";},2500);
 });
 renderGaleri();
 $("btnKarakter").addEventListener("click",()=>{
@@ -1131,7 +1142,7 @@ function simpanState(){
     savedFieldIds.forEach(id=>{ const el=$(id); if(el) fields[id]=el.value; });
     const tokohList=[...document.querySelectorAll(".tokoh-utama-input")].map(x=>x.value);
     simpanKarakterSaatIni();
-    const karakterClean=karakterData.map(k=>({nama:k.nama||"",usia:k.usia||"",kostum:k.kostum||"",suara:k.suara||"",gaya:k.gaya||"Photorealistic"}));
+    const karakterClean=karakterData.map(k=>({nama:k.nama||"",usia:k.usia||"",kostum:k.kostum||"",rambut:k.rambut||"",rambutManual:k.rambutManual||"",suara:k.suara||"",gaya:k.gaya||"Photorealistic"}));
     localStorage.setItem(STORAGE_KEY,JSON.stringify({menu:menuAktif,fields,tokohList,tokohUtamaData,karakterClean,modeGV}));
   }catch(e){}
 }
@@ -1145,7 +1156,7 @@ function muatState(){
     if(data.fields){
       if(data.fields.jumlahTokoh){ $("jumlahTokoh").value=data.fields.jumlahTokoh; renderSekatTokoh(); }
       if(Array.isArray(data.karakterClean)){
-        data.karakterClean.slice(0,6).forEach((k,i)=>{ karakterData[i].nama=k.nama||""; karakterData[i].usia=k.usia||""; karakterData[i].kostum=k.kostum||""; karakterData[i].suara=k.suara||""; karakterData[i].gaya=k.gaya||"Photorealistic"; });
+        data.karakterClean.slice(0,6).forEach((k,i)=>{ karakterData[i].nama=k.nama||""; karakterData[i].usia=k.usia||""; karakterData[i].kostum=k.kostum||""; karakterData[i].rambut=k.rambut||""; karakterData[i].rambutManual=k.rambutManual||""; karakterData[i].suara=k.suara||""; karakterData[i].gaya=k.gaya||"Photorealistic"; });
       }
       savedFieldIds.forEach(id=>{
         const el=$(id);
