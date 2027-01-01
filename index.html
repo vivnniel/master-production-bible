@@ -21,7 +21,7 @@ nav button.active{background:#c9a227;color:#111;font-weight:700}
 main{flex:1;padding:20px 20px 80px;max-width:760px}
 label{display:block;margin:14px 0 6px;font-weight:600}
 input,select{width:100%;padding:11px;border-radius:8px;border:1px solid #555;background:#1d1d1d;color:#f5f0e6;font-size:16px}
-select{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+select{white-space:normal}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 button.action{margin:16px 8px 0 0;background:#c9a227;color:#111;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
 button.action:disabled{opacity:.45;cursor:not-allowed}
@@ -36,7 +36,7 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
 .btn-del-img{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(17,17,17,.85);color:#f5f0e6;font-size:15px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .card{border:1px solid #555;border-radius:12px;padding:14px;margin-top:16px}
 .combo-card{border:1px solid #444;border-radius:14px;padding:14px;margin-top:16px;background:#161616}
-.combo-head{font-weight:700;font-size:15px;color:#f0c451;margin-bottom:4px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.combo-head{font-weight:700;font-size:13.5px;white-space:nowrap;color:#f0c451;margin-bottom:4px;line-height:1.3}
 .combo-sub{font-size:12.5px;opacity:.78;line-height:1.4;margin-bottom:2px}
 .field-desc{font-size:12.5px;opacity:.78;margin-top:5px;line-height:1.35}
 .combo-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:#1d1d1d;border:1px dashed #555;font-size:13px;line-height:1.6;color:#f5f0e6}
@@ -54,7 +54,7 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
 #panduan{display:none;margin-top:14px;line-height:1.6}
 #panduan ol{margin:8px 0 0;padding-left:24px}
 #panduan li{margin:6px 0;padding-left:4px}
-@media(max-width:700px){.layout{flex-direction:column}nav{width:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-right:0}nav button{padding:11px 8px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row2{grid-template-columns:1fr}main{padding:16px 16px 64px}}
+@media(max-width:700px){.layout{flex-direction:column}nav{width:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-right:0}nav button{padding:11px 8px;font-size:13px;white-space:normal;line-height:1.3}.row2{grid-template-columns:1fr}main{padding:16px 16px 64px}}
 </style>
 </head>
 <body>
@@ -335,7 +335,7 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
         </div>
       </div>
 
-      <div class="field" id="f-gaya"><label for="gaya">2. Gaya tampilan video (bentuk gambarnya)</label>
+      <div class="field" id="f-gaya"><label for="gaya" style="white-space:nowrap;font-size:15px">2. Gaya tampilan (bentuk gambar)</label>
         <select id="gaya"></select>
         <div id="descGaya" class="field-desc"></div>
       </div>
@@ -816,14 +816,14 @@ function bacaRiwayat(){ try{ return JSON.parse(localStorage.getItem(RIWAYAT_KEY)
 function renderRiwayat(){
   const el=$("riwayatPrompt"); if(!el) return;
   const daftar=bacaRiwayat();
-  el.innerHTML=daftar.length?daftar.map((r,i)=>'<div class="card" style="margin:8px 0"><b>'+escapeHtml(r.judul)+'</b><div style="font-size:12.5px;opacity:.8">'+escapeHtml(r.waktu)+'</div><textarea readonly style="width:100%;min-height:140px;margin-top:6px">'+escapeHtml(r.teks)+'</textarea><button type="button" class="btn-small riwayat-item" data-i="'+i+'" style="margin-top:6px">Buka Prompt Ini</button></div>').join(""):"Belum ada riwayat.";
+  el.innerHTML=daftar.length?daftar.map((r,i)=>'<div class="card" style="margin:8px 0"><b>'+escapeHtml(r.judul)+'</b><div style="font-size:12.5px;opacity:.8">'+escapeHtml(r.waktu)+'</div><textarea readonly style="width:100%;min-height:140px;margin-top:6px;background:#1d1d1d;color:#f5f0e6;border:1px solid #555;border-radius:8px;padding:10px;line-height:1.5">'+escapeHtml(r.teks)+'</textarea><button type="button" class="btn-small riwayat-item" data-i="'+i+'" style="margin-top:6px">Buka Prompt Ini</button></div>').join(""):"Belum ada riwayat.";
   el.querySelectorAll(".riwayat-item").forEach(btn=>btn.addEventListener("click",()=>{ const r=bacaRiwayat()[Number(btn.dataset.i)]; if(r) tampilPrompt(r.judul,r.teks,true); }));
 }
 function tampilPrompt(judul,teks,dariRiwayat){
   const arahanEM=[];
   if(fieldAktif("pandangan")&&$("pandangan").value) arahanEM.push("Gaze lock: "+$("pandangan").value+"; heads stay still, only mouths move when speaking.");
   if(fieldAktif("ekspresi")&&$("ekspresi").value) arahanEM.push("Expression: every main character shows a "+$("ekspresi").value+" for the whole clip.");
-  arahanEM.push("Voice lock: each character keeps exactly the same voice, pitch, accent, and speaking speed in every scene; never swap or change voices between scenes. Lip sync lock: only the speaking character's mouth moves, exactly matching every word and syllable; every other mouth stays fully closed.");
+  if(fieldAktif("dialog")) arahanEM.push("Voice lock: each character keeps exactly the same voice, pitch, accent, and speaking speed in every scene; never swap or change voices between scenes. Lip sync lock: only the speaking character's mouth moves, exactly matching every word and syllable; every other mouth stays fully closed.");
   if(fieldAktif("musik")&&$("musik").value) arahanEM.push("Background music: "+$("musik").value+".");
   if(arahanEM.length) teks=teks+"\n\n"+arahanEM.join(" ");
   if(fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")&&!teks.includes("\n\n----------------\n\n")){
