@@ -533,9 +533,8 @@ function renderSekatTokoh(){
     const input=document.createElement("input");
     input.className="tokoh-utama-input";
     input.placeholder="Nama, usia, pakaian tokoh "+i;
-    const idx=i-1;
-    input.value=tokohUtamaData[idx]||"";
-    input.addEventListener("input",()=>{tokohUtamaData[idx]=input.value;});
+    input.value=tokohUtamaData[i]||"";
+    input.addEventListener("input",()=>{tokohUtamaData[i]=input.value;});
     kotak.appendChild(label); kotak.appendChild(input); $("sekatTokoh").appendChild(kotak);
   }
 }
@@ -544,7 +543,7 @@ function konsistensiLock(hening){ const bagianSuara=hening?"":"voice, "; return 
 function arahanKamera(aktifGenre){ if(fieldAktif("shot")){ const shotVal=$("shot").value; if(shotVal==="wide") return "Wide establishing shot showing full body and full setting, locked-off static camera, no zoom, no camera shake."; if(shotVal==="medium") return "Medium shot framed from the waist up, locked-off static camera, no zoom, no camera shake."; if(shotVal==="closeup") return "Close-up shot focusing on the face and clear expressions, locked-off static camera, no zoom, no camera shake."; if(shotVal==="follow") return "Stable cinematic camera following the action smoothly, no shaky cam, no random zooms."; } return "Locked-off static camera, no zoom, no camera shake."; }
 const gayaPilihan='<optgroup label="Seperti Nyata"><option value="realistic cinematic live action">Sinematik Nyata</option><option value="photorealistic">Fotorealistis</option><option value="hyperrealistic">Ultra Nyata</option><option value="naturalistic">Natural</option><option value="stylized realism">Realistis Artistik</option></optgroup><optgroup label="Animasi &amp; Kartun"><option value="stylized 3D animation">Animasi 3D</option><option value="claymation">Tanah Liat</option><option value="stop motion">Stop Motion</option><option value="anime">Anime</option><option value="2D cartoon">Kartun 2D</option><option value="chibi miniature diorama">Miniatur Chibi</option></optgroup>';
 const gayaKarakterPilihan='<optgroup label="Seperti Nyata"><option value="Photorealistic">Fotorealistis</option><option value="Cinematic Live Action">Sinematik Nyata</option><option value="Hyperrealistic">Ultra Nyata</option><option value="Naturalistic">Natural</option><option value="Stylized Realism">Realistis Artistik</option></optgroup><optgroup label="Animasi &amp; Kartun"><option value="Stylized 3D">Animasi 3D</option><option value="Claymation">Tanah Liat</option><option value="Stop Motion">Stop Motion</option><option value="Anime">Anime</option><option value="Cartoon 2D">Kartun 2D</option><option value="Chibi Diorama Mini">Miniatur Chibi</option></optgroup>';
-const rambutKarakterPilihan='<option value="">Seperti foto</option><option value="short neat hair">Pendek rapi</option><option value="long straight hair">Panjang lurus</option><option value="long wavy hair">Panjang bergelombang</option><option value="curly hair">Keriting</option><option value="hair with bangs">Berponi</option><option value="tied-back hair">Diikat</option><option value="hair in a bun">Disanggul</option><option value="bald head">Botak</option><option value="wearing a hijab">Berhijab</option><option value="sendiri">Isi sendiri</option>';
+const rambutKarakterPilihan='<option value="">Seperti foto</option><optgroup label="Rambut Pria — Pendek"><option value="Buzz Cut hairstyle">Buzz Cut</option><option value="Crew Cut hairstyle">Crew Cut</option><option value="French Crop hairstyle">French Crop</option><option value="Caesar Cut hairstyle">Caesar Cut</option><option value="Ivy League hairstyle">Ivy League</option></optgroup><optgroup label="Rambut Pria — Medium"><option value="Two Block hairstyle">Two Block</option><option value="Curtain Cut hairstyle">Curtain Cut</option><option value="Comma Hair hairstyle">Comma Hair</option><option value="Textured Quiff hairstyle">Textured Quiff</option><option value="Side Part hairstyle">Side Part</option></optgroup><optgroup label="Rambut Pria — Panjang"><option value="Man Bun hairstyle">Man Bun</option><option value="Ponytail hairstyle">Ponytail</option><option value="Bro Flow hairstyle">Bro Flow</option><option value="Long Mullet hairstyle">Long Mullet</option><option value="Long Wolf Cut hairstyle">Long Wolf Cut</option></optgroup><optgroup label="Rambut Pria — Klasik"><option value="Pompadour hairstyle">Pompadour</option><option value="Slick Back hairstyle">Slick Back</option><option value="Comb Over hairstyle">Comb Over</option><option value="Executive Contour hairstyle">Executive Contour</option><option value="Classic Taper hairstyle">Classic Taper</option></optgroup><optgroup label="Rambut Pria — Modern"><option value="Edgar Cut hairstyle">Edgar Cut</option><option value="Low Taper Fade hairstyle">Low Taper Fade</option><option value="Burst Fade hairstyle">Burst Fade</option><option value="Textured Crop hairstyle">Textured Crop</option><option value="Modern Mullet hairstyle">Modern Mullet</option></optgroup><optgroup label="Rambut Pria — Remaja"><option value="Broccoli Cut hairstyle">Broccoli Cut</option><option value="Textured Fringe hairstyle">Textured Fringe</option><option value="Korean Comma Hair hairstyle">Korean Comma Hair</option></optgroup><optgroup label="Rambut Wanita — Pendek"><option value="Pixie Cut hairstyle">Pixie Cut</option><option value="Bob Cut hairstyle">Bob Cut</option><option value="French Bob hairstyle">French Bob</option><option value="Bixie Cut hairstyle">Bixie Cut</option><option value="Short Shag hairstyle">Short Shag</option></optgroup><optgroup label="Rambut Wanita — Medium"><option value="Lob Cut hairstyle">Lob Cut</option><option value="Medium Layer hairstyle">Medium Layer</option><option value="Butterfly Cut hairstyle">Butterfly Cut</option><option value="Korean Layer hairstyle">Korean Layer</option><option value="Medium Wolf Cut hairstyle">Medium Wolf Cut</option></optgroup><optgroup label="Rambut Wanita — Panjang"><option value="Long Layer hairstyle">Long Layer</option><option value="U-Shaped Cut hairstyle">U-Shaped Cut</option><option value="V-Shaped Cut hairstyle">V-Shaped Cut</option><option value="Hime Cut hairstyle">Hime Cut</option><option value="Long Shag hairstyle">Long Shag</option></optgroup><optgroup label="Rambut Wanita — Klasik"><option value="Blunt Bob hairstyle">Blunt Bob</option><option value="Classic A-Line Bob hairstyle">Classic A-Line Bob</option><option value="Long Straight hairstyle">Long Straight</option><option value="Side-Swept Hair hairstyle">Side-Swept Hair</option><option value="Hollywood Waves hairstyle">Hollywood Waves</option></optgroup><optgroup label="Rambut Wanita — Modern"><option value="Jellyfish Cut hairstyle">Jellyfish Cut</option><option value="Hush Cut hairstyle">Hush Cut</option><option value="Airy Bob hairstyle">Airy Bob</option><option value="Modern Wolf Cut hairstyle">Modern Wolf Cut</option><option value="Octopus Cut hairstyle">Octopus Cut</option></optgroup><optgroup label="Rambut Wanita — Remaja"><option value="Korean Layer Cut hairstyle">Korean Layer Cut</option><option value="Airy Bangs hairstyle">Airy Bangs</option><option value="Wolf Cut hairstyle">Wolf Cut</option></optgroup><option value="sendiri">Isi sendiri (manual)</option>';
 const suaraKarakterPilihan='<option value="">Otomatis</option><option value="deep, calm adult male voice">Pria dewasa, tenang</option><option value="cheerful young adult male voice">Pria muda ceria</option><option value="gentle, soft adult female voice">Wanita dewasa lembut</option><option value="cheerful young adult female voice">Wanita muda ceria</option><option value="cheerful young boy voice">Anak laki-laki ceria</option><option value="cheerful young girl voice">Anak perempuan ceria</option>';
 const allFields=["film","premis","gambar","tokoh","tempat","waktu","aksi","hook","dialog","pandangan","ekspresi","musik","caraBicara","bahasa","suara","sfx","rasio","durasi","shot","gaya","format","genre","sempurna","alat"];
 let menuAktif=menu[0];
@@ -810,35 +809,29 @@ function renderRiwayat(){
   const el=$("riwayatPrompt"); if(!el) return;
   const daftar=bacaRiwayat();
   el.innerHTML=daftar.length?daftar.map((r,i)=>'<div class="card" style="margin:8px 0"><b>'+escapeHtml(r.judul)+'</b><div style="font-size:12.5px;opacity:.8">'+escapeHtml(r.waktu)+'</div><textarea readonly style="width:100%;min-height:140px;margin-top:6px">'+escapeHtml(r.teks)+'</textarea><button type="button" class="btn-small riwayat-item" data-i="'+i+'" style="margin-top:6px">Buka Prompt Ini</button></div>').join(""):"Belum ada riwayat.";
-  el.querySelectorAll(".riwayat-item").forEach(btn=>btn.addEventListener("click",()=>{ const r=bacaRiwayat()[Number(btn.dataset.i)]; if(r){ $("riwayatPanel").style.display="none"; $("menu").style.display=""; tampilPrompt(r.judul,r.teks,true); } }));
+  el.querySelectorAll(".riwayat-item").forEach(btn=>btn.addEventListener("click",()=>{ const r=bacaRiwayat()[Number(btn.dataset.i)]; if(r) tampilPrompt(r.judul,r.teks,true); }));
 }
 function tampilPrompt(judul,teks,dariRiwayat){
-  const pakaiAutoPrompt1=!dariRiwayat&&namaMenuAktif!=="Gambar & Video"&&fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")&&!teks.includes("\n\n----------------\n\n");
-  if(!dariRiwayat){
-    const hening=(fieldAktif("suara")&&$("suara").value==="none")||namaMenuAktif==="Tempat & Suasana"||(fieldAktif("format")&&$("format").value==="Restorasi Mainan");
-    const arahanEM=[];
-    if(fieldAktif("pandangan")&&$("pandangan").value) arahanEM.push("Gaze lock: "+$("pandangan").value+"; heads stay still, only mouths move when speaking.");
-    if(fieldAktif("ekspresi")&&$("ekspresi").value) arahanEM.push("Expression: every main character shows a "+$("ekspresi").value+" for the whole clip.");
-    if(!hening) arahanEM.push("Voice lock: each character keeps exactly the same voice, pitch, accent, and speaking speed in every scene; never swap or change voices between scenes. Lip sync lock: only the speaking character's mouth moves, exactly matching every word and syllable; every other mouth stays fully closed.");
-    if(fieldAktif("musik")&&$("musik").value) arahanEM.push("Background music: "+$("musik").value+".");
-    if(arahanEM.length) teks=teks+"\n\n"+arahanEM.join(" ");
-    if(pakaiAutoPrompt1){
-      const tokohKarakter=fieldAktif("tokoh")?tokohUtama():"the main character(s) matching the title";
-      const tempatKarakter=fieldAktif("tempat")?($("tempat").value.trim()||"a setting that fits the story"):"a setting that fits the story";
-      const promptKarakter=`PROMPT 1 — BUAT KARAKTER DULU (ChatGPT / Gemini / Meta AI)\n${$("film").value.trim()} | Format: ${namaFormatEn()} | Gaya visual: ${$("gaya").value} | ${$("rasio").value}\n\nCreate one clean character image in ${$("gaya").value} style for the ${namaFormatEn()} format. Main character(s): ${tokohKarakter}. Setting: ${tempatKarakter}. If character reference images are attached, match each exact face, age, hair, outfit, body proportions, relative heights, and distinctive features, in the same order as the attached images; never make a child into an adult or an adult into a child. If no image is attached, design consistent original main character(s) with a clear age, face, hair, outfit, and distinctive features. Front-facing, full body down to the shoes, normal proportions, clear opening pose in the setting, ready to use as the exact Start Frame of the video. No text, subtitles, logo, or watermark.`;
-      teks=promptKarakter+"\n\n----------------\n\nPROMPT 2 — VIDEO ("+$("alat").value+"), pakai gambar karakter dari Prompt 1 sebagai Start Frame\n"+teks;
-    }
+  const arahanEM=[];
+  if(fieldAktif("pandangan")&&$("pandangan").value) arahanEM.push("Gaze lock: "+$("pandangan").value+"; heads stay still, only mouths move when speaking.");
+  if(fieldAktif("ekspresi")&&$("ekspresi").value) arahanEM.push("Expression: every main character shows a "+$("ekspresi").value+" for the whole clip.");
+  arahanEM.push("Voice lock: each character keeps exactly the same voice, pitch, accent, and speaking speed in every scene; never swap or change voices between scenes. Lip sync lock: only the speaking character's mouth moves, exactly matching every word and syllable; every other mouth stays fully closed.");
+  if(fieldAktif("musik")&&$("musik").value) arahanEM.push("Background music: "+$("musik").value+".");
+  if(arahanEM.length) teks=teks+"\n\n"+arahanEM.join(" ");
+  if(fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")&&!teks.includes("\n\n----------------\n\n")){
+    const tokohKarakter=fieldAktif("tokoh")?tokohUtama():"the main character(s) matching the title";
+    const tempatKarakter=fieldAktif("tempat")?($("tempat").value.trim()||"a setting that fits the story"):"a setting that fits the story";
+    const promptKarakter=`PROMPT 1 — BUAT KARAKTER DULU (ChatGPT / Gemini / Meta AI)\n${$("film").value.trim()} | Format: ${namaFormatEn()} | Gaya visual: ${$("gaya").value} | ${$("rasio").value}\n\nCreate one clean character image in ${$("gaya").value} style for the ${namaFormatEn()} format. Main character(s): ${tokohKarakter}. Setting: ${tempatKarakter}. If character reference images are attached, match each exact face, age, hair, outfit, body proportions, relative heights, and distinctive features, in the same order as the attached images; never make a child into an adult or an adult into a child. If no image is attached, design consistent original main character(s) with a clear age, face, hair, outfit, and distinctive features. Front-facing, full body down to the shoes, normal proportions, clear opening pose in the setting, ready to use as the exact Start Frame of the video. No text, subtitles, logo, or watermark.`;
+    teks=promptKarakter+"\n\n----------------\n\nPROMPT 2 — VIDEO ("+$("alat").value+"), pakai gambar karakter dari Prompt 1 sebagai Start Frame\n"+teks;
   }
   $("judulPrompt").textContent=judul;
   const catatan=$("catatanPrompt");
-  if(dariRiwayat){
-    catatan.style.display="none";
+  if(fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")){
+    catatan.innerHTML="<b>Cara pakai</b><ol><li>Prompt 1 salin ke ChatGPT, Gemini, atau Meta AI untuk membuat gambar karakternya dulu, sesuai gaya visual dan format yang dipilih.</li><li>Gambar karakter yang jadi dipakai sebagai Start Frame.</li><li>Prompt 2 salin ke "+escapeHtml($("alat").value)+" bersama gambar karakter itu, lalu generate videonya.</li></ol>";
+    catatan.style.display="block";
   } else if(namaMenuAktif==="Mulai Cepat"){
     const pilihanAI=$("sempurna").value;
     catatan.innerHTML=pilihanAI==="tidak"?"<b>Panduan Mulai Cepat</b><ol><li>Salin prompt ini ke "+escapeHtml($("alat").value)+" bersama gambar reference-nya.</li><li>Generate videonya.</li></ol>":"<b>Panduan Mulai Cepat</b><ol><li>Sempurnakan dulu prompt ini di "+escapeHtml(pilihanAI)+" bersama gambar reference-nya.</li><li>Sesudah pas, salin prompt finalnya ke "+escapeHtml($("alat").value)+" bersama gambar yang sama.</li><li>Generate videonya.</li></ol>";
-    catatan.style.display="block";
-  } else if(pakaiAutoPrompt1){
-    catatan.innerHTML="<b>Cara pakai</b><ol><li>Prompt 1 salin ke ChatGPT, Gemini, atau Meta AI untuk membuat gambar karakternya dulu, sesuai gaya visual dan format yang dipilih.</li><li>Gambar karakter yang jadi dipakai sebagai Start Frame.</li><li>Prompt 2 salin ke "+escapeHtml($("alat").value)+" bersama gambar karakter itu, lalu generate videonya.</li></ol>";
     catatan.style.display="block";
   } else { catatan.style.display="none"; }
   const bagian=teks.split("\n\n----------------\n\n");
@@ -1024,7 +1017,7 @@ function buatPrompt(){
     const infoGambarViral=berkasViral.length?`Reference images attached in order: ${berkasViral.map((g,i)=>"image "+(i+1)+" ("+g.name+")").join(", ")}. Match exact appearance and props.`:`No reference image attached; design crisp, scroll-stopping original visuals matching "${f}" and keep them consistent throughout the clip.`;
     const hookText=hk?hk:"an immediate eye-catching motion, reveal, or close-up visual surprise fitting the format";
     const dialogViral=(d||caraBicaraAktif!=="satu")?arahanBicara(t,d,b,"")+" Keep satisfying SFX and ambience soft under the dialogue.":`Keep audio crisp with natural satisfying SFX and ambience fitting ${namaFormatEn()} (no long dialogue or voiceover clutter).`;
-    teks=`Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n${infoGambarViral}\n\nSubject & environment: ${characterLock} ${settingLock} Keep the subject and background identical throughout the clip.\n\nSHORT-FORM VIRAL BEAT STRUCTURE:\n- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n- ENDING / LOOP: Finish on a clean, crisp final frame suitable for seamless replay or looping.\n\nAUDIO: ${dialogViral}\n\nCamera: ${kamera} Stable dynamic framing, crisp focus, high visual contrast, no shaky cam, no random text, subtitles, logo, or watermark. ${konsistensiLock(false)}`;
+    teks=`Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n${infoGambarViral}\n\nSubject & environment: ${characterLock} ${settingLock} Keep the subject and background identical throughout the clip.\n\nSHORT-FORM VIRAL BEAT STRUCTURE:\n- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n- ENDING / LOOP: Finish on a clean, crisp final frame suitable for seamless replay or looping.\n\nAUDIO: ${dialogViral}\n\nCamera: "+kamera+" Stable dynamic framing, crisp focus, high visual contrast, no shaky cam, no random text, subtitles, logo, or watermark. ${konsistensiLock(false)}`;
   } else {
     const menuEn={"Mulai Cepat":"Quick Start","Adegan":"Scene","Gambar & Video":"Image & Video","Format Viral":"Viral Format"};
     const barisInfo=[`${menuEn[nama]||nama} — ${f}`];
@@ -1106,7 +1099,7 @@ function simpanState(){
     savedFieldIds.forEach(id=>{ const el=$(id); if(el) fields[id]=el.value; });
     const tokohList=[...document.querySelectorAll(".tokoh-utama-input")].map(x=>x.value);
     simpanKarakterSaatIni();
-    const karakterClean=karakterData.map(k=>({nama:k.nama||"",usia:k.usia||"",kostum:k.kostum||"",rambut:k.rambut||"",rambutManual:k.rambutManual||"",suara:k.suara||"",gaya:k.gaya||"Photorealistic"}));
+    const karakterClean=karakterData.map(k=>({nama:k.nama||"",usia:k.usia||"",kostum:k.kostum||"",suara:k.suara||"",gaya:k.gaya||"Photorealistic"}));
     localStorage.setItem(STORAGE_KEY,JSON.stringify({menu:menuAktif,fields,tokohList,tokohUtamaData,karakterClean,modeGV}));
   }catch(e){}
 }
@@ -1117,13 +1110,10 @@ function muatState(){
     const data=JSON.parse(raw);
     if(!data||typeof data!=="object") return;
     if(data.modeGV==="gambar"||data.modeGV==="video") modeGV=data.modeGV;
-    if(Array.isArray(data.tokohUtamaData)){ tokohUtamaData=data.tokohUtamaData.slice(0,3); }
-    else if(Array.isArray(data.tokohList)){ tokohUtamaData=data.tokohList.slice(0,3); }
     if(data.fields){
-      if(data.fields.jumlahTokoh) $("jumlahTokoh").value=data.fields.jumlahTokoh;
-      renderSekatTokoh();
+      if(data.fields.jumlahTokoh){ $("jumlahTokoh").value=data.fields.jumlahTokoh; renderSekatTokoh(); }
       if(Array.isArray(data.karakterClean)){
-        data.karakterClean.slice(0,6).forEach((k,i)=>{ karakterData[i].nama=k.nama||""; karakterData[i].usia=k.usia||""; karakterData[i].kostum=k.kostum||""; karakterData[i].rambut=k.rambut||""; karakterData[i].rambutManual=k.rambutManual||""; karakterData[i].suara=k.suara||""; karakterData[i].gaya=k.gaya||"Photorealistic"; });
+        data.karakterClean.slice(0,6).forEach((k,i)=>{ karakterData[i].nama=k.nama||""; karakterData[i].usia=k.usia||""; karakterData[i].kostum=k.kostum||""; karakterData[i].suara=k.suara||""; karakterData[i].gaya=k.gaya||"Photorealistic"; });
       }
       savedFieldIds.forEach(id=>{
         const el=$(id);
@@ -1133,6 +1123,8 @@ function muatState(){
       });
       if($("jumlah").value) buatSekat();
     }
+    if(Array.isArray(data.tokohUtamaData)){ tokohUtamaData=data.tokohUtamaData.slice(0,3); }
+    else if(Array.isArray(data.tokohList)){ tokohUtamaData=data.tokohList.slice(0,3); }
     if(data.menu){
       const btn=[...document.querySelectorAll("nav button")].find(b=>b.textContent===data.menu);
       if(btn) pilihMenu(data.menu,btn);
