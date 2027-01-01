@@ -283,8 +283,30 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
               <input id="jumlahScene" type="number" min="1" max="20" step="1" value="3">
             </div>
           </div>
-          <label for="ringkasanSebelumnya">Ringkasan episode sebelumnya (opsional)</label>
-          <input id="ringkasanSebelumnya" placeholder="Kejadian akhir episode sebelumnya">
+          <div class="row2" style="margin-top:6px">
+            <div>
+              <label for="totalEpisode" style="margin-top:6px">Total Episode</label>
+              <input id="totalEpisode" type="number" min="1" max="99" step="1" value="2">
+            </div>
+            <div>
+              <label for="sceneSekarang" style="margin-top:6px">Scene Sekarang</label>
+              <input id="sceneSekarang" type="number" min="1" max="20" step="1" value="1">
+            </div>
+          </div>
+          <div id="statusEpisode" style="margin-top:8px;opacity:.85"></div>
+          <button type="button" class="action" id="btnLanjutScene" style="margin-top:8px">Scene ini selesai, lanjut scene berikutnya</button>
+          <label for="sambunganScene">Sambungan dari scene sebelumnya</label>
+          <select id="sambunganScene">
+            <option value="">Otomatis</option>
+            <option value="the main character has just arrived at a new place">Sampai tempat baru</option>
+            <option value="a new character has just entered the scene">Tokoh baru masuk</option>
+            <option value="the place has just changed">Tempat berubah</option>
+            <option value="a problem or conflict has just started">Masalah mulai</option>
+            <option value="the previous scene ended on a cliffhanger">Menggantung</option>
+            <option value="the previous scene ended happily">Bahagia</option>
+            <option value="sendiri">Isi sendiri</option>
+          </select>
+          <input id="ringkasanSebelumnya" placeholder="Kejadian akhir scene sebelumnya" style="display:none;margin-top:6px">
         </div>
       </div>
 
@@ -436,8 +458,10 @@ const genreInfo = {
 };
 function genreTampil(){ if(!fieldAktif("genre")) return false; if(fieldAktif("format") && formatNonCerita.includes($("format").value)) return false; return true; }
 function isEpisodeAktif(){ return fieldAktif("format") && $("format").value === "Drama Berseri"; }
-function infoEpisode(){ if(!isEpisodeAktif()) return ""; let ep=parseInt($("nomorEpisode").value,10); if(!ep||ep<1) ep=1; const sc=$("jumlahScene").value||"3"; const ringkas=$("ringkasanSebelumnya").value.trim(); const sambung=ringkas?` Continue smoothly from the previous episode: "${ringkas}".`:(ep>1?` Continue smoothly from Episode ${ep-1}.`:""); return ` Episode ${ep} (exactly ${sc} scene${sc==="1"?"":"s"}, ${durasiKlip()} per clip).${sambung} End Episode ${ep} with a clear bridge or hook leading into Episode ${ep+1}.`; }
-function sinkronEpisode(){ const box=$("episodeBox"); if(box) box.style.display=isEpisodeAktif()?"block":"none"; }
+function infoEpisode(){ if(!isEpisodeAktif()) return ""; let ep=parseInt($("nomorEpisode").value,10); if(!ep||ep<1) ep=1; let total=parseInt($("totalEpisode").value,10); if(!total||total<ep) total=ep; let sc=parseInt($("jumlahScene").value,10); if(!sc||sc<1) sc=3; let scene=parseInt($("sceneSekarang").value,10); if(!scene||scene<1) scene=1; if(scene>sc) scene=sc; const ringkas=$("sambunganScene").value==="sendiri"?$("ringkasanSebelumnya").value.trim():$("sambunganScene").value; const sambung=ringkas?` Continue smoothly from the previous scene: "${ringkas}". Use the clean final frame of the previous clip as the only reference image for this scene.`:(scene>1||ep>1?` Continue smoothly from the previous scene. Use the clean final frame of the previous clip as the only reference image for this scene.`:""); const akhir=ep>=total&&scene>=sc?` This is the final scene of the final episode: finish the story with a clear ending, no cliffhanger.`:(scene>=sc?` End Episode ${ep} with a clear bridge or hook leading into Episode ${ep+1}.`:` End this scene on a clean final frame that continues directly into Scene ${scene+1}.`); return ` Episode ${ep} of ${total}, Scene ${scene} of ${sc} (${durasiKlip()} per clip). Make only this one scene now.${sambung}${akhir}`; }
+function perbaruiStatusEpisode(){ const el=$("statusEpisode"); if(!el) return; let ep=parseInt($("nomorEpisode").value,10)||1; let total=parseInt($("totalEpisode").value,10)||ep; let sc=parseInt($("jumlahScene").value,10)||3; let scene=parseInt($("sceneSekarang").value,10)||1; el.textContent="Sekarang: Episode "+ep+" dari "+total+", Scene "+scene+" dari "+sc+(ep>=total&&scene>=sc?" — scene terakhir, cerita tamat.":""); }
+function lanjutScene(){ let ep=parseInt($("nomorEpisode").value,10)||1; let total=parseInt($("totalEpisode").value,10)||ep; let sc=parseInt($("jumlahScene").value,10)||3; let scene=parseInt($("sceneSekarang").value,10)||1; if(scene<sc){ $("sceneSekarang").value=scene+1; } else if(ep<total){ $("nomorEpisode").value=ep+1; $("sceneSekarang").value=1; } perbaruiStatusEpisode(); if(typeof simpanState==="function") simpanState(); }
+function sinkronEpisode(){ const box=$("episodeBox"); if(box) box.style.display=isEpisodeAktif()?"block":"none"; perbaruiStatusEpisode(); }
 function perbaruiDesc(){
   if($("descGaya")&&gayaInfo[$("gaya").value]) $("descGaya").textContent=gayaInfo[$("gaya").value].desc;
   if($("descFormat")&&formatInfo[$("format").value]) $("descFormat").textContent=formatInfo[$("format").value].desc;
@@ -848,6 +872,9 @@ $("btnPromptVideo").addEventListener("click",()=>{ modeGV="video"; simpanState()
 document.querySelectorAll("[data-salin]").forEach(b=>{
   b.addEventListener("click",()=>{ const teks=[...document.querySelectorAll(".prompt-bagian")].map(p=>p.textContent).join("\n\n"); window.open(tujuan[b.dataset.salin],"_blank","noopener"); salinTeks(teks,b); });
 });
+$("btnLanjutScene").addEventListener("click",lanjutScene);
+["nomorEpisode","jumlahScene","totalEpisode","sceneSekarang"].forEach(id=>$(id).addEventListener("input",perbaruiStatusEpisode));
+$("sambunganScene").addEventListener("change",()=>{ $("ringkasanSebelumnya").style.display=$("sambunganScene").value==="sendiri"?"block":"none"; if(typeof simpanState==="function") simpanState(); });
 $("btnPrompt").addEventListener("click",buatPrompt);
 function buatPrompt(){
   const nama=namaMenuAktif;
@@ -1028,7 +1055,7 @@ $("btnPakaiKarakter").addEventListener("click",()=>{
   setTimeout(()=>{note.style.display="none";},2000);
 });
 const STORAGE_KEY="mpb_v1_state";
-const savedFieldIds=["film","premis","tempat","waktu","aksi","hook","dialog","ekspresi","musik","caraBicara","bahasa","suara","sfx","rasio","durasi","durasiManual","shot","gaya","format","nomorEpisode","jumlahScene","ringkasanSebelumnya","genre","sempurna","alat","alatGambar","alatVideoGV","jumlahTokoh","jumlah"];
+const savedFieldIds=["film","premis","tempat","waktu","aksi","hook","dialog","ekspresi","musik","caraBicara","bahasa","suara","sfx","rasio","durasi","durasiManual","shot","gaya","format","nomorEpisode","jumlahScene","totalEpisode","sceneSekarang","sambunganScene","ringkasanSebelumnya","genre","sempurna","alat","alatGambar","alatVideoGV","jumlahTokoh","jumlah"];
 function simpanState(){
   try{
     const fields={};
