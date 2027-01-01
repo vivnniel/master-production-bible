@@ -119,7 +119,7 @@ button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;
       <div id="sekatKarakter"></div>
       <button type="button" class="action" id="btnKarakter">Buat Prompt Karakter</button>
       <button type="button" class="action" id="btnSimpanKarakter" style="display:none">Penyimpanan Karakter Foto</button>
-      <div id="notifRiwayat" style="display:none;margin-top:10px;padding:10px 14px;border-radius:999px;background:#f0c451;color:#111;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Otomatis riwayat tersimpan</div>
+      <div id="notifRiwayat" style="display:none;margin-top:10px;padding:12px 18px;border-radius:999px;background:#f0c451;color:#111;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Otomatis riwayat tersimpan</div>
       <div class="card" id="kotakPenyimpanan" style="margin-top:12px;display:none">
         <b>Penyimpanan Karakter Foto</b>
         <div id="galeriKarakter" style="margin-top:8px"></div>
@@ -1080,7 +1080,6 @@ $("btnSimpanKarakter").addEventListener("click",async()=>{
   }
   try{ localStorage.setItem(GALERI_KEY,JSON.stringify(daftar.slice(0,24))); }catch(e){ alert("Penyimpanan HP penuh, hapus karakter lama dulu."); return; }
   renderGaleri(); const nr=$("notifRiwayat"); nr.textContent="Otomatis riwayat tersimpan"; nr.style.display="block"; setTimeout(()=>{nr.style.display="none";},2500);
-  const toast=$("toast"); toast.textContent=pesanSimpan; pesanSimpan="Foto tersimpan di penyimpanan karakter"; toast.style.display="block"; setTimeout(()=>{toast.style.display="none";},2500);
 });
 renderGaleri();
 $("btnKarakter").addEventListener("click",()=>{
@@ -1100,7 +1099,7 @@ $("btnKarakter").addEventListener("click",()=>{
     const infoSuaraK=suaraK?" Fixed voice: "+suaraK+".":" One fixed voice that fits this character.";
     return "CHARACTER "+(i+1)+" OF "+n+" — "+nm+"\n\nPROMPT TEXT TO IMAGE — CHARACTER SHEET (character "+(i+1)+" of "+n+")\n\nCreate a "+gaya+" character sheet for "+nm+", age "+usia+", "+refWajah+infoKostum+" Show front full body down to the shoes, side view, back view, face close-up, and 3 expressions: neutral, smiling, surprised. Same outfit in every pose, normal head and body proportions, plain bright background, even lighting. No text, labels, logo, or watermark.\n\nAfter the sheet is done, create a Start Frame, one front full-body pose down to the shoes from that sheet, as the opening image of the video.\n\nCHARACTER LOCK TO REUSE IN EVERY CLIP PROMPT\n\n"+nm+", age "+usia+", "+gaya+" style, "+refWajah+infoKostum+" Same outfit, same hairstyle, and normal head and body proportions in every scene."+infoSuaraK+" Never change the face, hair, outfit, or proportions between clips.";
   });
-  tampilPrompt("Prompt Karakter",layarKarakter.join("\n\n----------------\n\n"));
+  setTimeout(()=>tampilPrompt("Prompt Karakter",layarKarakter.join("\n\n----------------\n\n")),1800);
 });
 $("btnPakaiKarakter").addEventListener("click",()=>{
   simpanKarakterSaatIni();
