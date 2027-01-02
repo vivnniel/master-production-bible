@@ -10,52 +10,69 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:system-ui,sans-serif;background:#111;color:#f5f0e6}
-header{padding:16px 20px;border-bottom:1px solid #333}
-h1{margin:0;font-size:22px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.sub{opacity:.75;font-style:italic}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#111;color:#f5f0e6;line-height:1.45;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+header{padding:14px 16px 16px;border-bottom:1px solid #333}
+h1{margin:0;font-size:clamp(17px,4.8vw,22px);font-weight:800;letter-spacing:.1px;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h2{margin:0 0 8px;font-size:clamp(16px,4.3vw,19px);font-weight:700;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{opacity:.75;font-style:italic;font-size:clamp(12.5px,3.2vw,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .layout{display:flex}
-nav{width:220px;border-right:1px solid #333;padding:12px;display:flex;flex-direction:column;gap:8px}
-nav button{background:#1d1d1d;color:#f5f0e6;border:1px solid #444;border-radius:10px;padding:12px 10px;text-align:left;cursor:pointer;font-size:14px;white-space:nowrap}
-nav button.active{background:#c9a227;color:#111;font-weight:700}
-main{flex:1;padding:20px 20px 80px;max-width:760px}
-label{display:block;margin:14px 0 6px;font-weight:600;font-size:14px}
-input,select{width:100%;padding:11px;border-radius:8px;border:1px solid #555;background:#1d1d1d;color:#f5f0e6;font-size:16px}
+nav{width:225px;border-right:1px solid #333;padding:12px;display:flex;flex-direction:column;gap:8px;flex-shrink:0}
+nav button{background:#1d1d1d;color:#f5f0e6;border:1px solid #444;border-radius:10px;padding:11px 10px;text-align:left;cursor:pointer;font-size:13.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+nav button.active{background:#c9a227;color:#111;font-weight:700;border-color:#c9a227}
+main{flex:1;padding:18px 20px 80px;max-width:760px;min-width:0}
+label{display:block;margin:14px 0 6px;font-weight:600;font-size:clamp(12.5px,3.3vw,14px);line-height:1.3;letter-spacing:.1px}
+.row2 label,.combo-card .field>label,#f-film>label,#f-premis>label,#f-gambar>label,#f-tokoh>label,#f-tempat>label,#f-waktu>label,#f-aksi>label,#f-hook>label,#f-dialog>label,#f-pandangan>label,#f-ekspresi>label,#f-musik>label,#f-caraBicara>label,#f-bahasa>label,#f-suara>label,#f-sfx>label,#f-shot>label,#f-sempurna>label,#f-alat>label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+input,select{width:100%;padding:11px 12px;border-radius:8px;border:1px solid #555;background:#1d1d1d;color:#f5f0e6;font-size:15px;line-height:1.3}
 select{white-space:normal}
+textarea{font-size:14px;line-height:1.5}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-button.action{margin:16px 8px 0 0;background:#c9a227;color:#111;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;font-size:14px}
+button.action{margin:14px 8px 0 0;background:#c9a227;color:#111;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:clamp(12.5px,3.3vw,14px);line-height:1.2;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 button.action:disabled{opacity:.45;cursor:not-allowed}
-button.btn-small{margin:8px 8px 0 0;background:#2a2a2a;color:#f5f0e6;border:1px solid #555;border-radius:8px;padding:8px 12px;font-size:14px;font-weight:600;cursor:pointer}
-pre{white-space:pre-wrap;background:#1d1d1d;border:1px solid #444;border-radius:10px;padding:14px;line-height:1.5;word-break:break-word;font-size:14px}
-.toolbar-head{display:flex;justify-content:center;gap:28px;margin-top:14px}.toolbar-label{letter-spacing:.3px}#riwayatPanel{margin-top:16px;text-align:left}#riwayatPanel b{font-size:18px;letter-spacing:.3px}
+button.btn-small{margin:8px 8px 0 0;background:#2a2a2a;color:#f5f0e6;border:1px solid #555;border-radius:8px;padding:8px 12px;font-size:clamp(12px,3.1vw,13.5px);font-weight:600;line-height:1.2;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+pre{white-space:pre-wrap;background:#1d1d1d;border:1px solid #444;border-radius:10px;padding:14px;line-height:1.55;word-break:break-word;font-size:13.5px}
+.toolbar-head{display:flex;justify-content:center;gap:28px;margin-top:14px}
 .toolbar-item{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px}
-.toolbar-label{font-size:13px;font-weight:600;color:#f5f0e6;opacity:.85;text-align:center;line-height:1}
-button.action.btn-icon{margin:0;width:48px;height:48px;padding:0;font-size:22px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.toolbar-label{font-size:12.5px;font-weight:600;color:#f5f0e6;opacity:.85;text-align:center;line-height:1;letter-spacing:.2px;white-space:nowrap}
+#riwayatPanel{margin-top:16px;text-align:left}
+#riwayatPanel b{font-size:17px;letter-spacing:.2px;white-space:nowrap}
+button.action.btn-icon{margin:0;width:46px;height:46px;padding:0;font-size:21px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
 .img-thumb-wrap{position:relative;width:96px;height:96px}
 .img-thumb-wrap img{width:96px;height:96px;object-fit:cover;border-radius:10px;display:block}
 .btn-del-img{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(17,17,17,.85);color:#f5f0e6;font-size:15px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.card{border:1px solid #555;border-radius:12px;padding:14px;margin-top:16px}
+.card{border:1px solid #555;border-radius:12px;padding:14px;margin-top:14px}
+.card>b{display:block;font-size:clamp(13px,3.4vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .combo-card{border:1px solid #444;border-radius:14px;padding:14px;margin-top:16px;background:#161616}
-.combo-head{font-weight:700;font-size:13px;white-space:nowrap;color:#f0c451;margin-bottom:4px;line-height:1.3}
-.combo-sub{font-size:13px;opacity:.78;line-height:1.4;margin-bottom:2px}
-.field-desc{font-size:13px;opacity:.78;margin-top:5px;line-height:1.35}
-.combo-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:#1d1d1d;border:1px dashed #555;font-size:13px;line-height:1.6;color:#f5f0e6}
+.combo-head{font-weight:700;font-size:clamp(11px,3vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f0c451;margin-bottom:4px;line-height:1.3}
+.combo-sub{font-size:12.5px;opacity:.78;line-height:1.4;margin-bottom:2px}
+.field-desc{font-size:12.5px;opacity:.78;margin-top:5px;line-height:1.35}
+.combo-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:#1d1d1d;border:1px dashed #555;font-size:13px;line-height:1.55;color:#f5f0e6}
 .combo-note.warn{border-color:#c9a227;background:#241f10;color:#f7df8b}
 .combo-note b{color:#fff}
-.combo-note .btn-saran{margin-top:8px;background:#c9a227;color:#111;border:0;border-radius:8px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer;display:inline-block}
-#catatanPrompt{font-size:14px;line-height:1.55;padding:12px 14px}
-#catatanPrompt b{display:block;margin-bottom:6px}
+.combo-note .btn-saran{margin-top:8px;background:#c9a227;color:#111;border:0;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:700;cursor:pointer;display:inline-block;white-space:nowrap}
+#catatanPrompt{font-size:13.5px;line-height:1.55;padding:12px 14px}
+#catatanPrompt b{display:block;margin-bottom:6px;white-space:nowrap}
 #catatanPrompt ol{margin:0;padding-left:20px}
 #catatanPrompt li{margin:2px 0}
 .preview-karakter{max-width:160px;border-radius:10px;margin-top:8px;display:none}
-.btn-row{display:flex;gap:8px;flex-wrap:wrap}
-.btn-row-spaced{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
-.warn-note{color:#f0c451;font-size:13px;margin-top:6px;display:none}
-#panduan{display:none;margin-top:14px;line-height:1.6}
-#panduan ol{margin:8px 0 0;padding-left:24px}
-#panduan li{margin:6px 0;padding-left:4px}
-@media(max-width:700px){.layout{flex-direction:column}nav{width:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-right:0}nav button{padding:11px 8px;font-size:14px;white-space:normal;line-height:1.3}.row2{grid-template-columns:1fr}main{padding:16px 16px 64px}}
-h2{font-size:18px}textarea{font-size:14px}</style>
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn-row-spaced{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.btn-row .btn-small,.btn-row-spaced .btn-small{margin:0}
+.btn-row .action,.btn-row-spaced .action{margin:8px 0 0}
+.warn-note{color:#f0c451;font-size:12.5px;margin-top:6px;display:none}
+#panduan{display:none;margin-top:14px;line-height:1.6;font-size:13.5px}
+#panduan b{white-space:nowrap}
+#panduan ol{margin:8px 0 0;padding-left:22px}
+#panduan li{margin:5px 0;padding-left:2px}
+#btnLanjutScene{white-space:normal;line-height:1.3;text-align:center}
+@media(max-width:700px){
+  .layout{flex-direction:column}
+  nav{width:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;border-right:0;border-bottom:1px solid #2a2a2a;padding:10px 12px}
+  nav button{padding:10px 8px;font-size:clamp(12px,3.2vw,13px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+  .row2{grid-template-columns:1fr}
+  main{padding:14px 14px 64px}
+}
+</style>
 </head>
 <body>
 <header>
@@ -78,7 +95,10 @@ h2{font-size:18px}textarea{font-size:14px}</style>
   <div id="riwayatPanel" style="display:none">
     <b>Riwayat Prompt</b>
     <div id="riwayatPrompt" style="margin-top:8px"></div>
-    <button type="button" class="btn-small" id="btnHapusRiwayat" style="margin-top:8px">Hapus Riwayat</button>
+    <div class="btn-row" style="margin-top:8px">
+      <button type="button" class="btn-small" id="btnTutupRiwayat">← Tutup Riwayat</button>
+      <button type="button" class="btn-small" id="btnHapusRiwayat">Hapus Riwayat</button>
+    </div>
   </div>
   <div id="panduan">
     <b>Panduan Penggunaan</b>
@@ -105,7 +125,7 @@ h2{font-size:18px}textarea{font-size:14px}</style>
 </header>
 
 
-<div id="toast" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f0c451;color:#111;padding:12px 18px;border-radius:999px;font-weight:700;z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.45)">Foto tersimpan di penyimpanan karakter</div>
+<div id="toast" style="display:none;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#f0c451;color:#111;padding:11px 18px;border-radius:999px;font-weight:700;font-size:13.5px;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;z-index:99;box-shadow:0 6px 24px rgba(0,0,0,.45)">Foto tersimpan di penyimpanan karakter</div>
 <div class="layout">
   <nav id="menu"></nav>
 
@@ -119,7 +139,7 @@ h2{font-size:18px}textarea{font-size:14px}</style>
       <div id="sekatKarakter"></div>
       <button type="button" class="action" id="btnKarakter">Buat Prompt Karakter</button>
       <button type="button" class="action" id="btnSimpanKarakter" style="display:none">Penyimpanan Karakter Foto</button>
-      <div id="notifRiwayat" style="display:none;margin-top:10px;padding:12px 18px;border-radius:999px;background:#f0c451;color:#111;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Otomatis riwayat tersimpan</div>
+      <div id="notifRiwayat" style="display:none;margin-top:10px;padding:10px 16px;border-radius:999px;background:#f0c451;color:#111;font-weight:700;font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Otomatis riwayat tersimpan</div>
       <div class="card" id="kotakPenyimpanan" style="margin-top:12px;display:none">
         <b>Penyimpanan Karakter Foto</b>
         <div id="galeriKarakter" style="margin-top:8px"></div>
@@ -271,7 +291,7 @@ h2{font-size:18px}textarea{font-size:14px}</style>
       <div class="combo-head">🎞️ Jenis Video • 🎨 Gaya Tampilan • 🎭 Jenis Cerita</div>
       <div class="combo-sub">Alur biar nyambung: pilih jenis videonya dulu, lalu gaya tampilannya, lalu jenis ceritanya.</div>
 
-      <div class="field" id="f-format"><label for="format">1. Jenis video (mau bikin video apa?)</label>
+      <div class="field" id="f-format"><label for="format">1. Jenis video</label>
         <select id="format">
           <option>Film Pendek</option>
           <option>Drama Berseri</option>
@@ -335,12 +355,12 @@ h2{font-size:18px}textarea{font-size:14px}</style>
         </div>
       </div>
 
-      <div class="field" id="f-gaya"><label for="gaya" style="white-space:nowrap;font-size:14px">2. Gaya tampilan (bentuk gambar)</label>
+      <div class="field" id="f-gaya"><label for="gaya">2. Gaya tampilan</label>
         <select id="gaya"></select>
         <div id="descGaya" class="field-desc"></div>
       </div>
 
-      <div class="field" id="f-genre"><label for="genre">3. Jenis cerita (suasana/temanya)</label>
+      <div class="field" id="f-genre"><label for="genre">3. Jenis cerita</label>
         <select id="genre">
           <optgroup label="Bebas">
             <option value="Umum">Umum / Bebas</option>
@@ -540,8 +560,9 @@ function renderSekatTokoh(){
     const input=document.createElement("input");
     input.className="tokoh-utama-input";
     input.placeholder="Nama, usia, pakaian tokoh "+i;
-    input.value=tokohUtamaData[i]||"";
-    input.addEventListener("input",()=>{tokohUtamaData[i]=input.value;});
+    const idx=i-1;
+    input.value=tokohUtamaData[idx]||"";
+    input.addEventListener("input",()=>{tokohUtamaData[idx]=input.value;});
     kotak.appendChild(label); kotak.appendChild(input); $("sekatTokoh").appendChild(kotak);
   }
 }
@@ -550,7 +571,7 @@ function konsistensiLock(hening){ const bagianSuara=hening?"":"voice, "; return 
 function arahanKamera(aktifGenre){ if(fieldAktif("shot")){ const shotVal=$("shot").value; if(shotVal==="wide") return "Wide establishing shot showing full body and full setting, locked-off static camera, no zoom, no camera shake."; if(shotVal==="medium") return "Medium shot framed from the waist up, locked-off static camera, no zoom, no camera shake."; if(shotVal==="closeup") return "Close-up shot focusing on the face and clear expressions, locked-off static camera, no zoom, no camera shake."; if(shotVal==="follow") return "Stable cinematic camera following the action smoothly, no shaky cam, no random zooms."; } return "Locked-off static camera, no zoom, no camera shake."; }
 const gayaPilihan='<optgroup label="Seperti Nyata"><option value="realistic cinematic live action">Sinematik Nyata</option><option value="photorealistic">Fotorealistis</option><option value="hyperrealistic">Ultra Nyata</option><option value="naturalistic">Natural</option><option value="stylized realism">Realistis Artistik</option></optgroup><optgroup label="Animasi &amp; Kartun"><option value="stylized 3D animation">Animasi 3D</option><option value="claymation">Tanah Liat</option><option value="stop motion">Stop Motion</option><option value="anime">Anime</option><option value="2D cartoon">Kartun 2D</option><option value="chibi miniature diorama">Miniatur Chibi</option></optgroup>';
 const gayaKarakterPilihan='<optgroup label="Seperti Nyata"><option value="Photorealistic">Fotorealistis</option><option value="Cinematic Live Action">Sinematik Nyata</option><option value="Hyperrealistic">Ultra Nyata</option><option value="Naturalistic">Natural</option><option value="Stylized Realism">Realistis Artistik</option></optgroup><optgroup label="Animasi &amp; Kartun"><option value="Stylized 3D">Animasi 3D</option><option value="Claymation">Tanah Liat</option><option value="Stop Motion">Stop Motion</option><option value="Anime">Anime</option><option value="Cartoon 2D">Kartun 2D</option><option value="Chibi Diorama Mini">Miniatur Chibi</option></optgroup>';
-const rambutKarakterPilihan='<option value="">Seperti foto</option><optgroup label="Rambut Pria — Pendek"><option value="Buzz Cut hairstyle">Buzz Cut</option><option value="Crew Cut hairstyle">Crew Cut</option><option value="French Crop hairstyle">French Crop</option><option value="Caesar Cut hairstyle">Caesar Cut</option><option value="Ivy League hairstyle">Ivy League</option></optgroup><optgroup label="Rambut Pria — Medium"><option value="Two Block hairstyle">Two Block</option><option value="Curtain Cut hairstyle">Curtain Cut</option><option value="Comma Hair hairstyle">Comma Hair</option><option value="Textured Quiff hairstyle">Textured Quiff</option><option value="Side Part hairstyle">Side Part</option></optgroup><optgroup label="Rambut Pria — Panjang"><option value="Man Bun hairstyle">Man Bun</option><option value="Ponytail hairstyle">Ponytail</option><option value="Bro Flow hairstyle">Bro Flow</option><option value="Long Mullet hairstyle">Long Mullet</option><option value="Long Wolf Cut hairstyle">Long Wolf Cut</option></optgroup><optgroup label="Rambut Pria — Klasik"><option value="Pompadour hairstyle">Pompadour</option><option value="Slick Back hairstyle">Slick Back</option><option value="Comb Over hairstyle">Comb Over</option><option value="Executive Contour hairstyle">Executive Contour</option><option value="Classic Taper hairstyle">Classic Taper</option></optgroup><optgroup label="Rambut Pria — Modern"><option value="Edgar Cut hairstyle">Edgar Cut</option><option value="Low Taper Fade hairstyle">Low Taper Fade</option><option value="Burst Fade hairstyle">Burst Fade</option><option value="Textured Crop hairstyle">Textured Crop</option><option value="Modern Mullet hairstyle">Modern Mullet</option></optgroup><optgroup label="Rambut Pria — Remaja"><option value="Broccoli Cut hairstyle">Broccoli Cut</option><option value="Textured Fringe hairstyle">Textured Fringe</option><option value="Korean Comma Hair hairstyle">Korean Comma Hair</option></optgroup><optgroup label="Rambut Wanita — Pendek"><option value="Pixie Cut hairstyle">Pixie Cut</option><option value="Bob Cut hairstyle">Bob Cut</option><option value="French Bob hairstyle">French Bob</option><option value="Bixie Cut hairstyle">Bixie Cut</option><option value="Short Shag hairstyle">Short Shag</option></optgroup><optgroup label="Rambut Wanita — Medium"><option value="Lob Cut hairstyle">Lob Cut</option><option value="Medium Layer hairstyle">Medium Layer</option><option value="Butterfly Cut hairstyle">Butterfly Cut</option><option value="Korean Layer hairstyle">Korean Layer</option><option value="Medium Wolf Cut hairstyle">Medium Wolf Cut</option></optgroup><optgroup label="Rambut Wanita — Panjang"><option value="Long Layer hairstyle">Long Layer</option><option value="U-Shaped Cut hairstyle">U-Shaped Cut</option><option value="V-Shaped Cut hairstyle">V-Shaped Cut</option><option value="Hime Cut hairstyle">Hime Cut</option><option value="Long Shag hairstyle">Long Shag</option></optgroup><optgroup label="Rambut Wanita — Klasik"><option value="Blunt Bob hairstyle">Blunt Bob</option><option value="Classic A-Line Bob hairstyle">Classic A-Line Bob</option><option value="Long Straight hairstyle">Long Straight</option><option value="Side-Swept Hair hairstyle">Side-Swept Hair</option><option value="Hollywood Waves hairstyle">Hollywood Waves</option></optgroup><optgroup label="Rambut Wanita — Modern"><option value="Jellyfish Cut hairstyle">Jellyfish Cut</option><option value="Hush Cut hairstyle">Hush Cut</option><option value="Airy Bob hairstyle">Airy Bob</option><option value="Modern Wolf Cut hairstyle">Modern Wolf Cut</option><option value="Octopus Cut hairstyle">Octopus Cut</option></optgroup><optgroup label="Rambut Wanita — Remaja"><option value="Korean Layer Cut hairstyle">Korean Layer Cut</option><option value="Airy Bangs hairstyle">Airy Bangs</option><option value="Wolf Cut hairstyle">Wolf Cut</option></optgroup><option value="sendiri">Isi sendiri (manual)</option>';
+const rambutKarakterPilihan='<option value="">Seperti foto</option><optgroup label="Rambut Pria — Pendek"><option value="Buzz Cut hairstyle">Buzz Cut</option><option value="Crew Cut hairstyle">Crew Cut</option><option value="French Crop hairstyle">French Crop</option><option value="Caesar Cut hairstyle">Caesar Cut</option><option value="Ivy League hairstyle">Ivy League</option></optgroup><optgroup label="Rambut Pria — Medium"><option value="Two Block hairstyle">Two Block</option><option value="Curtain Cut hairstyle">Curtain Cut</option><option value="Comma Hair hairstyle">Comma Hair</option><option value="Textured Quiff hairstyle">Textured Quiff</option><option value="Side Part hairstyle">Side Part</option></optgroup><optgroup label="Rambut Pria — Panjang"><option value="Man Bun hairstyle">Man Bun</option><option value="Ponytail hairstyle">Ponytail</option><option value="Bro Flow hairstyle">Bro Flow</option><option value="Long Mullet hairstyle">Long Mullet</option><option value="Long Wolf Cut hairstyle">Long Wolf Cut</option></optgroup><optgroup label="Rambut Pria — Klasik"><option value="Pompadour hairstyle">Pompadour</option><option value="Slick Back hairstyle">Slick Back</option><option value="Comb Over hairstyle">Comb Over</option><option value="Executive Contour hairstyle">Executive Contour</option><option value="Classic Taper hairstyle">Classic Taper</option></optgroup><optgroup label="Rambut Pria — Modern"><option value="Edgar Cut hairstyle">Edgar Cut</option><option value="Low Taper Fade hairstyle">Low Taper Fade</option><option value="Burst Fade hairstyle">Burst Fade</option><option value="Textured Crop hairstyle">Textured Crop</option><option value="Modern Mullet hairstyle">Modern Mullet</option></optgroup><optgroup label="Rambut Pria — Remaja"><option value="Broccoli Cut hairstyle">Broccoli Cut</option><option value="Textured Fringe hairstyle">Textured Fringe</option><option value="Korean Comma Hair hairstyle">Korean Comma Hair</option></optgroup><optgroup label="Rambut Wanita — Pendek"><option value="Short Crop hairstyle">Short Crop</option><option value="Bob Cut hairstyle">Bob Cut</option><option value="French Bob hairstyle">French Bob</option><option value="Bixie Cut hairstyle">Bixie Cut</option><option value="Short Shag hairstyle">Short Shag</option></optgroup><optgroup label="Rambut Wanita — Medium"><option value="Lob Cut hairstyle">Lob Cut</option><option value="Medium Layer hairstyle">Medium Layer</option><option value="Butterfly Cut hairstyle">Butterfly Cut</option><option value="Korean Layer hairstyle">Korean Layer</option><option value="Medium Wolf Cut hairstyle">Medium Wolf Cut</option></optgroup><optgroup label="Rambut Wanita — Panjang"><option value="Long Layer hairstyle">Long Layer</option><option value="U-Shaped Cut hairstyle">U-Shaped Cut</option><option value="V-Shaped Cut hairstyle">V-Shaped Cut</option><option value="Hime Cut hairstyle">Hime Cut</option><option value="Long Shag hairstyle">Long Shag</option></optgroup><optgroup label="Rambut Wanita — Klasik"><option value="Blunt Bob hairstyle">Blunt Bob</option><option value="Classic A-Line Bob hairstyle">Classic A-Line Bob</option><option value="Long Straight hairstyle">Long Straight</option><option value="Side-Swept Hair hairstyle">Side-Swept Hair</option><option value="Hollywood Waves hairstyle">Hollywood Waves</option></optgroup><optgroup label="Rambut Wanita — Modern"><option value="Jellyfish Cut hairstyle">Jellyfish Cut</option><option value="Hush Cut hairstyle">Hush Cut</option><option value="Airy Bob hairstyle">Airy Bob</option><option value="Modern Wolf Cut hairstyle">Modern Wolf Cut</option><option value="Octopus Cut hairstyle">Octopus Cut</option></optgroup><optgroup label="Rambut Wanita — Remaja"><option value="Korean Layer Cut hairstyle">Korean Layer Cut</option><option value="Airy Bangs hairstyle">Airy Bangs</option><option value="Wolf Cut hairstyle">Wolf Cut</option></optgroup><option value="sendiri">Isi sendiri (manual)</option>';
 const suaraKarakterPilihan='<option value="">Otomatis</option><option value="deep, calm adult male voice">Pria dewasa, tenang</option><option value="cheerful young adult male voice">Pria muda ceria</option><option value="gentle, soft adult female voice">Wanita dewasa lembut</option><option value="cheerful young adult female voice">Wanita muda ceria</option><option value="cheerful young boy voice">Anak laki-laki ceria</option><option value="cheerful young girl voice">Anak perempuan ceria</option>';
 const allFields=["film","premis","gambar","tokoh","tempat","waktu","aksi","hook","dialog","pandangan","ekspresi","musik","caraBicara","bahasa","suara","sfx","rasio","durasi","shot","gaya","format","genre","sempurna","alat"];
 let menuAktif=menu[0];
@@ -573,7 +594,9 @@ $("btnRefresh").addEventListener("click",()=>{
   location.reload();
 });
 $("btnPanduan").addEventListener("click",()=>{ const p=$("panduan"); p.style.display=p.style.display==="block"?"none":"block"; });
+function tutupRiwayat(){ $("riwayatPanel").style.display="none"; $("menu").style.display=""; }
 $("btnRiwayat").addEventListener("click",()=>{ const p=$("riwayatPanel"); const buka=p.style.display!=="block"; p.style.display=buka?"block":"none"; $("menu").style.display=buka?"none":""; $("layarForm").style.display=buka?"none":"block"; $("layarPrompt").style.display="none"; if(buka) renderRiwayat(); });
+$("btnTutupRiwayat").addEventListener("click",()=>{ tutupRiwayat(); $("layarForm").style.display="block"; $("layarPrompt").style.display="none"; });
 function escapeHtml(str){ return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 function getNamaMenu(m){ return m.replace(/^[^A-Za-z0-9]+/,"").trim(); }
 function fieldAktif(f){ return (fieldMenu[namaMenuAktif]||[]).includes(f); }
@@ -817,29 +840,37 @@ function renderRiwayat(){
   const el=$("riwayatPrompt"); if(!el) return;
   const daftar=bacaRiwayat();
   el.innerHTML=daftar.length?daftar.map((r,i)=>'<div class="card" style="margin:8px 0"><b>'+escapeHtml(r.judul)+'</b><div style="font-size:13px;opacity:.8">'+escapeHtml(r.waktu)+'</div><textarea readonly style="width:100%;min-height:140px;margin-top:6px;background:#1d1d1d;color:#f5f0e6;border:1px solid #555;border-radius:8px;padding:10px;line-height:1.5">'+escapeHtml(r.teks)+'</textarea><button type="button" class="btn-small riwayat-item" data-i="'+i+'" style="margin-top:6px">Buka Prompt Ini</button></div>').join(""):"Belum ada riwayat.";
-  el.querySelectorAll(".riwayat-item").forEach(btn=>btn.addEventListener("click",()=>{ const r=bacaRiwayat()[Number(btn.dataset.i)]; if(r) tampilPrompt(r.judul,r.teks,true); }));
+  el.querySelectorAll(".riwayat-item").forEach(btn=>btn.addEventListener("click",()=>{ const r=bacaRiwayat()[Number(btn.dataset.i)]; if(r){ tutupRiwayat(); tampilPrompt(r.judul,r.teks,true); } }));
 }
 function tampilPrompt(judul,teks,dariRiwayat){
-  const arahanEM=[];
-  if(fieldAktif("pandangan")&&$("pandangan").value) arahanEM.push("Gaze lock: "+$("pandangan").value+"; heads stay still, only mouths move when speaking.");
-  if(fieldAktif("ekspresi")&&$("ekspresi").value) arahanEM.push("Expression: every main character shows a "+$("ekspresi").value+" for the whole clip.");
-  if(fieldAktif("dialog")) arahanEM.push("Voice lock: each character keeps exactly the same voice, pitch, accent, and speaking speed in every scene; never swap or change voices between scenes. Lip sync lock: only the speaking character's mouth moves, exactly matching every word and syllable; every other mouth stays fully closed.");
-  if(fieldAktif("musik")&&$("musik").value) arahanEM.push("Background music: "+$("musik").value+".");
-  if(arahanEM.length) teks=teks+"\n\n"+arahanEM.join(" ");
-  if(fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")&&!teks.includes("\n\n----------------\n\n")){
-    const tokohKarakter=fieldAktif("tokoh")?tokohUtama():"the main character(s) matching the title";
-    const tempatKarakter=fieldAktif("tempat")?($("tempat").value.trim()||"a setting that fits the story"):"a setting that fits the story";
-    const promptKarakter=`PROMPT 1 — BUAT KARAKTER DULU (ChatGPT / Gemini / Meta AI)\n${$("film").value.trim()} | Format: ${namaFormatEn()} | Gaya visual: ${$("gaya").value} | ${$("rasio").value}\n\nCreate one clean character image in ${$("gaya").value} style for the ${namaFormatEn()} format. Main character(s): ${tokohKarakter}. Setting: ${tempatKarakter}. If character reference images are attached, match each exact face, age, hair, outfit, body proportions, relative heights, and distinctive features, in the same order as the attached images; never make a child into an adult or an adult into a child. If no image is attached, design consistent original main character(s) with a clear age, face, hair, outfit, and distinctive features. Front-facing, full body down to the shoes, normal proportions, clear opening pose in the setting, ready to use as the exact Start Frame of the video. No text, subtitles, logo, or watermark.`;
-    teks=promptKarakter+"\n\n----------------\n\nPROMPT 2 — VIDEO ("+$("alat").value+"), pakai gambar karakter dari Prompt 1 sebagai Start Frame\n"+teks;
+  const isGV=namaMenuAktif==="Gambar & Video";
+  const isHening=fieldAktif("suara")&&$("suara").value==="none";
+  const butuhWrapKarakter=!dariRiwayat&&!isGV&&fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")&&!teks.includes("\n\n----------------\n\n");
+  if(!dariRiwayat){
+    const arahanEM=[];
+    if(fieldAktif("pandangan")&&$("pandangan").value) arahanEM.push("Gaze lock: "+$("pandangan").value+"; heads stay still, only mouths move when speaking.");
+    if(fieldAktif("ekspresi")&&$("ekspresi").value) arahanEM.push("Expression: every main character shows a "+$("ekspresi").value+" for the whole clip.");
+    if(fieldAktif("dialog")&&!isHening) arahanEM.push("Voice lock: each character keeps exactly the same voice, pitch, accent, and speaking speed in every scene; never swap or change voices between scenes. Lip sync lock: only the speaking character's mouth moves, exactly matching every word and syllable; every other mouth stays fully closed.");
+    if(fieldAktif("musik")&&$("musik").value) arahanEM.push("Background music: "+$("musik").value+".");
+    if(arahanEM.length) teks=teks+"\n\n"+arahanEM.join(" ");
+    if(butuhWrapKarakter){
+      const tokohKarakter=fieldAktif("tokoh")?tokohUtama():"the main character(s) matching the title";
+      const tempatKarakter=fieldAktif("tempat")?($("tempat").value.trim()||"a setting that fits the story"):"a setting that fits the story";
+      const promptKarakter=`PROMPT 1 — BUAT KARAKTER DULU (ChatGPT / Gemini / Meta AI)\n${$("film").value.trim()} | Format: ${namaFormatEn()} | Gaya visual: ${$("gaya").value} | ${$("rasio").value}\n\nCreate one clean character image in ${$("gaya").value} style for the ${namaFormatEn()} format. Main character(s): ${tokohKarakter}. Setting: ${tempatKarakter}. If character reference images are attached, match each exact face, age, hair, outfit, body proportions, relative heights, and distinctive features, in the same order as the attached images; never make a child into an adult or an adult into a child. If no image is attached, design consistent original main character(s) with a clear age, face, hair, outfit, and distinctive features. Front-facing, full body down to the shoes, normal proportions, clear opening pose in the setting, ready to use as the exact Start Frame of the video. No text, subtitles, logo, or watermark.`;
+      teks=promptKarakter+"\n\n----------------\n\nPROMPT 2 — VIDEO ("+$("alat").value+"), pakai gambar karakter dari Prompt 1 sebagai Start Frame\n"+teks;
+    }
   }
   $("judulPrompt").textContent=judul;
   const catatan=$("catatanPrompt");
-  if(fieldAktif("gaya")&&fieldAktif("format")&&fieldAktif("alat")){
-    catatan.innerHTML="<b>Cara pakai</b><ol><li>Prompt 1 salin ke ChatGPT, Gemini, atau Meta AI untuk membuat gambar karakternya dulu, sesuai gaya visual dan format yang dipilih.</li><li>Gambar karakter yang jadi dipakai sebagai Start Frame.</li><li>Prompt 2 salin ke "+escapeHtml($("alat").value)+" bersama gambar karakter itu, lalu generate videonya.</li></ol>";
-    catatan.style.display="block";
-  } else if(namaMenuAktif==="Mulai Cepat"){
+  if(!dariRiwayat&&namaMenuAktif==="Mulai Cepat"){
     const pilihanAI=$("sempurna").value;
     catatan.innerHTML=pilihanAI==="tidak"?"<b>Panduan Mulai Cepat</b><ol><li>Salin prompt ini ke "+escapeHtml($("alat").value)+" bersama gambar reference-nya.</li><li>Generate videonya.</li></ol>":"<b>Panduan Mulai Cepat</b><ol><li>Sempurnakan dulu prompt ini di "+escapeHtml(pilihanAI)+" bersama gambar reference-nya.</li><li>Sesudah pas, salin prompt finalnya ke "+escapeHtml($("alat").value)+" bersama gambar yang sama.</li><li>Generate videonya.</li></ol>";
+    catatan.style.display="block";
+  } else if(!dariRiwayat&&isGV){
+    catatan.innerHTML=modeGV==="gambar"?"<b>Panduan Start Frame</b><ol><li>Salin prompt ini ke "+escapeHtml($("alatGambar").value)+" untuk membuat gambar Start Frame.</li><li>Setelah gambar jadi, kembali lalu pilih <b>Buat Prompt Video</b>.</li></ol>":"<b>Panduan Video</b><ol><li>Lampirkan gambar Start Frame dari langkah sebelumnya di "+escapeHtml($("alatVideoGV").value)+".</li><li>Tempel prompt ini lalu generate videonya.</li></ol>";
+    catatan.style.display="block";
+  } else if(!dariRiwayat&&butuhWrapKarakter){
+    catatan.innerHTML="<b>Cara pakai</b><ol><li>Prompt 1 salin ke ChatGPT, Gemini, atau Meta AI untuk membuat gambar karakternya dulu, sesuai gaya visual dan format yang dipilih.</li><li>Gambar karakter yang jadi dipakai sebagai Start Frame.</li><li>Prompt 2 salin ke "+escapeHtml($("alat").value)+" bersama gambar karakter itu, lalu generate videonya.</li></ol>";
     catatan.style.display="block";
   } else { catatan.style.display="none"; }
   const bagian=teks.split("\n\n----------------\n\n");
@@ -866,7 +897,7 @@ function tampilPrompt(judul,teks,dariRiwayat){
   window.scrollTo(0,0);
   saringTombol();
 }
-function kembaliKeForm(){ $("layarPrompt").style.display="none"; $("layarForm").style.display="block"; }
+function kembaliKeForm(){ tutupRiwayat(); $("layarPrompt").style.display="none"; $("layarForm").style.display="block"; }
 $("btnHapusRiwayat").addEventListener("click",()=>{ try{localStorage.removeItem(RIWAYAT_KEY);}catch(e){} renderRiwayat(); });
 $("btnKembali").addEventListener("click",()=>{ kembaliKeForm(); if(location.hash==="#prompt"){ try{history.back();}catch(e){} } });
 window.addEventListener("popstate",()=>{ if($("layarPrompt").style.display==="block"){ kembaliKeForm(); } });
@@ -1020,12 +1051,11 @@ function buatPrompt(){
     const durasi=durasiKlip();
     const gaya=$("gaya").value;
     const alat=$("alat").value;
-    const nTokoh=Number($("jumlahTokoh").value)||1;
     const berkasViral=selectedGambarFiles.slice(0,3);
     const infoGambarViral=berkasViral.length?`Reference images attached in order: ${berkasViral.map((g,i)=>"image "+(i+1)+" ("+g.name+")").join(", ")}. Match exact appearance and props.`:`No reference image attached; design crisp, scroll-stopping original visuals matching "${f}" and keep them consistent throughout the clip.`;
     const hookText=hk?hk:"an immediate eye-catching motion, reveal, or close-up visual surprise fitting the format";
     const dialogViral=(d||caraBicaraAktif!=="satu")?arahanBicara(t,d,b,"")+" Keep satisfying SFX and ambience soft under the dialogue.":`Keep audio crisp with natural satisfying SFX and ambience fitting ${namaFormatEn()} (no long dialogue or voiceover clutter).`;
-    teks=`Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n${infoGambarViral}\n\nSubject & environment: ${characterLock} ${settingLock} Keep the subject and background identical throughout the clip.\n\nSHORT-FORM VIRAL BEAT STRUCTURE:\n- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n- ENDING / LOOP: Finish on a clean, crisp final frame suitable for seamless replay or looping.\n\nAUDIO: ${dialogViral}\n\nCamera: "+kamera+" Stable dynamic framing, crisp focus, high visual contrast, no shaky cam, no random text, subtitles, logo, or watermark. ${konsistensiLock(false)}`;
+    teks=`Viral Format — ${f}\nFormat: ${namaFormatEn()} | Video tool: ${alat}\n${rasio}, ${durasi}, ${gaya}.\n\n${infoGambarViral}\n\nSubject & environment: ${characterLock} ${settingLock} Keep the subject and background identical throughout the clip.\n\nSHORT-FORM VIRAL BEAT STRUCTURE:\n- 0–2s HOOK: Open immediately with ${hookText}. No slow intro.\n- MIDDLE / PAYOFF: Deliver one clear, fast, satisfying visual moment or transformation matching ${namaFormatEn()}, keeping subjects fully visible and sharply lit.\n- ENDING / LOOP: Finish on a clean, crisp final frame suitable for seamless replay or looping.\n\nAUDIO: ${dialogViral}\n\nCamera: ${kamera} Stable dynamic framing, crisp focus, high visual contrast, no shaky cam, no random text, subtitles, logo, or watermark. ${konsistensiLock(false)}`;
   } else {
     const menuEn={"Mulai Cepat":"Quick Start","Adegan":"Scene","Gambar & Video":"Image & Video","Format Viral":"Viral Format"};
     const barisInfo=[`${menuEn[nama]||nama} — ${f}`];
@@ -1059,31 +1089,107 @@ function buatPrompt(){
   tampilPrompt("Prompt "+nama,teks);
 }
 const GALERI_KEY="mpb_galeri_karakter";
-function bacaGaleri(){ try{ return JSON.parse(localStorage.getItem(GALERI_KEY)||"[]"); }catch(e){ return []; } }
-function renderGaleri(){
-  const el=$("galeriKarakter"); if(!el) return;
-  const daftar=bacaGaleri();
-  el.innerHTML=daftar.length?daftar.map((g,i)=>'<div style="display:flex;gap:10px;align-items:center;margin:8px 0">'+(g.foto?'<img src="'+g.foto+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px">':'')+'<div style="flex:1"><b>'+escapeHtml(g.nama||("Karakter "+(i+1)))+'</b><div style="font-size:13px;opacity:.8">'+escapeHtml(g.waktu||"")+'</div></div><button type="button" class="btn-small pakai-galeri" data-i="'+i+'">Pakai</button><button type="button" class="btn-small hapus-galeri" data-i="'+i+'">Hapus</button></div>').join(""):"Belum ada karakter tersimpan.";
-  el.querySelectorAll(".pakai-galeri").forEach(btn=>btn.addEventListener("click",()=>{ const g=bacaGaleri()[Number(btn.dataset.i)]; if(!g) return; karakterData[0]={nama:g.nama||"",usia:g.usia||"",kostum:g.kostum||"",rambut:g.rambut||"",rambutManual:g.rambutManual||"",suara:g.suara||"",gaya:g.gaya||"Photorealistic",file:null,url:g.foto||""}; if(g.foto){ try{ const bagian=g.foto.split(","); const bin=atob(bagian[1]); const arr=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j); karakterData[0].file=new File([new Blob([arr],{type:"image/jpeg"})],"karakter.jpg",{type:"image/jpeg"}); }catch(e){} } $("jumlah").value="1"; lewatiSimpanKarakter=true; buatSekat(); const set=(sel,val)=>{ const e=document.querySelector(sel); if(e) e.value=val||""; }; set(".nama-karakter",g.nama); set(".usia-karakter",g.usia); set(".kostum-karakter",g.kostum); set(".rambut-karakter",g.rambut); set(".rambut-manual-karakter",g.rambutManual); set(".suara-karakter",g.suara); set(".gaya-karakter",g.gaya); const img=document.querySelector(".preview-karakter"); if(img&&g.foto){ img.src=g.foto; img.style.display="block"; } const hb=document.querySelector(".hapus-foto"); if(hb&&g.foto) hb.style.display="inline-block"; validasiKarakter(); window.scrollTo({top:0,behavior:"smooth"}); const toast=$("toast"); toast.textContent="Karakter "+(g.nama||"")+" dipakai"; toast.style.display="block"; setTimeout(()=>{toast.style.display="none";},2500); }));
-  el.querySelectorAll(".hapus-galeri").forEach(btn=>btn.addEventListener("click",()=>{ const daftar=bacaGaleri(); daftar.splice(Number(btn.dataset.i),1); try{localStorage.setItem(GALERI_KEY,JSON.stringify(daftar));}catch(e){} renderGaleri(); }));
+const IDB_NAME="mpb_db_v1";
+const IDB_STORE="galeri";
+let galeriCache=[];
+function bukaIDB(){
+  return new Promise((resolve,reject)=>{
+    if(typeof indexedDB==="undefined"){ reject(new Error("no_idb")); return; }
+    const req=indexedDB.open(IDB_NAME,1);
+    req.onupgradeneeded=()=>{ if(!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE,{keyPath:"id"}); };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error("idb_error"));
+  });
 }
-let pesanSimpan="Foto tersimpan di penyimpanan karakter";
-$("btnSimpanKarakter").addEventListener("click",async()=>{
+function bacaGaleriFallback(){ try{ return JSON.parse(localStorage.getItem(GALERI_KEY)||"[]"); }catch(e){ return []; } }
+async function bacaGaleriAsync(){
+  try{
+    const db=await bukaIDB();
+    const items=await new Promise((resolve,reject)=>{
+      const tx=db.transaction(IDB_STORE,"readonly");
+      const req=tx.objectStore(IDB_STORE).get("items");
+      req.onsuccess=()=>resolve(req.result?req.result.data:null);
+      req.onerror=()=>reject(req.error);
+    });
+    if(Array.isArray(items)){ galeriCache=items; return items; }
+    const lama=bacaGaleriFallback();
+    if(lama.length){ await tulisGaleriAsync(lama); try{localStorage.removeItem(GALERI_KEY);}catch(e){} }
+    galeriCache=lama;
+    return lama;
+  }catch(e){
+    galeriCache=bacaGaleriFallback();
+    return galeriCache;
+  }
+}
+async function tulisGaleriAsync(daftar){
+  const aman=daftar.slice(0,50);
+  galeriCache=aman;
+  try{
+    const db=await bukaIDB();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(IDB_STORE,"readwrite");
+      tx.objectStore(IDB_STORE).put({id:"items",data:aman});
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error);
+    });
+    return true;
+  }catch(e){
+    try{ localStorage.setItem(GALERI_KEY,JSON.stringify(aman.slice(0,24))); return true; }
+    catch(err){ alert("Penyimpanan HP penuh, hapus karakter lama dulu."); return false; }
+  }
+}
+function bacaGaleri(){ return galeriCache; }
+async function renderGaleri(){
+  const el=$("galeriKarakter"); if(!el) return;
+  const daftar=await bacaGaleriAsync();
+  el.innerHTML=daftar.length?daftar.map((g,i)=>'<div style="display:flex;gap:10px;align-items:center;margin:8px 0">'+(g.foto?'<img src="'+g.foto+'" alt="" style="width:56px;height:56px;object-fit:cover;border-radius:10px">':'')+'<div style="flex:1"><b>'+escapeHtml(g.nama||("Karakter "+(i+1)))+'</b><div style="font-size:13px;opacity:.8">'+escapeHtml(g.waktu||"")+'</div></div><button type="button" class="btn-small pakai-galeri" data-i="'+i+'">Pakai</button><button type="button" class="btn-small hapus-galeri" data-i="'+i+'">Hapus</button></div>').join(""):"Belum ada karakter tersimpan.";
+  el.querySelectorAll(".pakai-galeri").forEach(btn=>btn.addEventListener("click",()=>{ const g=bacaGaleri()[Number(btn.dataset.i)]; if(!g) return; karakterData[0]={nama:g.nama||"",usia:g.usia||"",kostum:g.kostum||"",rambut:g.rambut||"",rambutManual:g.rambutManual||"",suara:g.suara||"",gaya:g.gaya||"Photorealistic",file:null,url:g.foto||""}; if(g.foto){ try{ const bagian=g.foto.split(","); const bin=atob(bagian[1]); const arr=new Uint8Array(bin.length); for(let j=0;j<bin.length;j++) arr[j]=bin.charCodeAt(j); karakterData[0].file=new File([new Blob([arr],{type:"image/jpeg"})],"karakter.jpg",{type:"image/jpeg"}); }catch(e){} } $("jumlah").value="1"; lewatiSimpanKarakter=true; buatSekat(); const set=(sel,val)=>{ const e=document.querySelector(sel); if(e) e.value=val||""; }; set(".nama-karakter",g.nama); set(".usia-karakter",g.usia); set(".kostum-karakter",g.kostum); set(".rambut-karakter",g.rambut); set(".rambut-manual-karakter",g.rambutManual); set(".suara-karakter",g.suara); set(".gaya-karakter",g.gaya); const rm=document.querySelector(".rambut-manual-karakter"); if(rm) rm.style.display=g.rambut==="sendiri"?"block":"none"; const img=document.querySelector(".preview-karakter"); if(img&&g.foto){ img.src=g.foto; img.style.display="block"; } const hb=document.querySelector(".hapus-foto"); if(hb&&g.foto) hb.style.display="inline-block"; validasiKarakter(); simpanState(); window.scrollTo({top:0,behavior:"smooth"}); const toast=$("toast"); toast.textContent="Karakter "+(g.nama||"")+" dipakai"; toast.style.display="block"; setTimeout(()=>{toast.style.display="none";},2500); }));
+  el.querySelectorAll(".hapus-galeri").forEach(btn=>btn.addEventListener("click",async()=>{ const daftar=[...bacaGaleri()]; daftar.splice(Number(btn.dataset.i),1); await tulisGaleriAsync(daftar); await renderGaleri(); }));
+}
+async function simpanGaleriKarakter(pesan){
   simpanKarakterSaatIni();
   const n=Number($("jumlah").value);
-  const daftar=bacaGaleri();
+  const daftar=[...(await bacaGaleriAsync())];
   for(let i=0;i<n;i++){
     const k=karakterData[i]; if(!k.nama.trim()&&!k.file) continue;
     let foto="";
-    if(k.file){ foto=await new Promise(res=>{ const img=new Image(); img.onload=()=>{ const skala=Math.min(1,512/Math.max(img.width,img.height)); const c=document.createElement("canvas"); c.width=Math.round(img.width*skala); c.height=Math.round(img.height*skala); c.getContext("2d").drawImage(img,0,0,c.width,c.height); res(c.toDataURL("image/jpeg",0.85)); }; img.onerror=()=>res(""); img.src=URL.createObjectURL(k.file); }); }
-    daftar.unshift({nama:k.nama,usia:k.usia,kostum:k.kostum,rambut:k.rambut,rambutManual:k.rambutManual,suara:k.suara,gaya:k.gaya,foto:foto,waktu:new Date().toLocaleString("id-ID")});
+    if(k.file){
+      foto=await new Promise(res=>{
+        const objUrl=URL.createObjectURL(k.file);
+        const img=new Image();
+        img.onload=()=>{
+          const skala=Math.min(1,512/Math.max(img.width,img.height));
+          const c=document.createElement("canvas");
+          c.width=Math.round(img.width*skala); c.height=Math.round(img.height*skala);
+          c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+          URL.revokeObjectURL(objUrl);
+          res(c.toDataURL("image/jpeg",0.85));
+        };
+        img.onerror=()=>{ URL.revokeObjectURL(objUrl); res(""); };
+        img.src=objUrl;
+      });
+    }
+    const entri={nama:k.nama,usia:k.usia,kostum:k.kostum,rambut:k.rambut,rambutManual:k.rambutManual,suara:k.suara,gaya:k.gaya,foto:foto,waktu:new Date().toLocaleString("id-ID")};
+    const keyNama=k.nama.trim().toLowerCase();
+    const existIdx=keyNama?daftar.findIndex(d=>(d.nama||"").trim().toLowerCase()===keyNama):-1;
+    if(existIdx>=0){
+      if(!entri.foto&&daftar[existIdx].foto) entri.foto=daftar[existIdx].foto;
+      daftar.splice(existIdx,1);
+    }
+    daftar.unshift(entri);
   }
-  try{ localStorage.setItem(GALERI_KEY,JSON.stringify(daftar.slice(0,24))); }catch(e){ alert("Penyimpanan HP penuh, hapus karakter lama dulu."); return; }
-  renderGaleri(); const nr=$("notifRiwayat"); nr.textContent="Otomatis riwayat tersimpan"; nr.style.display="block"; setTimeout(()=>{nr.style.display="none";},2500);
-});
+  const ok=await tulisGaleriAsync(daftar);
+  if(!ok) return false;
+  await renderGaleri();
+  const nr=$("notifRiwayat");
+  nr.textContent=pesan||"Otomatis riwayat tersimpan";
+  nr.style.display="block";
+  setTimeout(()=>{nr.style.display="none";},2500);
+  return true;
+}
+$("btnSimpanKarakter").addEventListener("click",()=>{ simpanGaleriKarakter("Foto tersimpan di penyimpanan karakter"); });
 renderGaleri();
-$("btnKarakter").addEventListener("click",()=>{
-  pesanSimpan="Otomatis riwayat karakter sheet tersimpan"; $("btnSimpanKarakter").click();
+$("btnKarakter").addEventListener("click",async()=>{
   simpanKarakterSaatIni();
   const n=Number($("jumlah").value);
   const layarKarakter=Array.from({length:n},(_,i)=>{
@@ -1099,7 +1205,8 @@ $("btnKarakter").addEventListener("click",()=>{
     const infoSuaraK=suaraK?" Fixed voice: "+suaraK+".":" One fixed voice that fits this character.";
     return "CHARACTER "+(i+1)+" OF "+n+" — "+nm+"\n\nPROMPT TEXT TO IMAGE — CHARACTER SHEET (character "+(i+1)+" of "+n+")\n\nCreate a "+gaya+" character sheet for "+nm+", age "+usia+", "+refWajah+infoKostum+" Show front full body down to the shoes, side view, back view, face close-up, and 3 expressions: neutral, smiling, surprised. Same outfit in every pose, normal head and body proportions, plain bright background, even lighting. No text, labels, logo, or watermark.\n\nAfter the sheet is done, create a Start Frame, one front full-body pose down to the shoes from that sheet, as the opening image of the video.\n\nCHARACTER LOCK TO REUSE IN EVERY CLIP PROMPT\n\n"+nm+", age "+usia+", "+gaya+" style, "+refWajah+infoKostum+" Same outfit, same hairstyle, and normal head and body proportions in every scene."+infoSuaraK+" Never change the face, hair, outfit, or proportions between clips.";
   });
-  setTimeout(()=>tampilPrompt("Prompt Karakter",layarKarakter.join("\n\n----------------\n\n")),1800);
+  await simpanGaleriKarakter("Otomatis riwayat karakter sheet tersimpan");
+  tampilPrompt("Prompt Karakter",layarKarakter.join("\n\n----------------\n\n"));
 });
 $("btnPakaiKarakter").addEventListener("click",()=>{
   simpanKarakterSaatIni();
@@ -1132,7 +1239,7 @@ function simpanState(){
     savedFieldIds.forEach(id=>{ const el=$(id); if(el) fields[id]=el.value; });
     const tokohList=[...document.querySelectorAll(".tokoh-utama-input")].map(x=>x.value);
     simpanKarakterSaatIni();
-    const karakterClean=karakterData.map(k=>({nama:k.nama||"",usia:k.usia||"",kostum:k.kostum||"",suara:k.suara||"",gaya:k.gaya||"Photorealistic"}));
+    const karakterClean=karakterData.map(k=>({nama:k.nama||"",usia:k.usia||"",kostum:k.kostum||"",rambut:k.rambut||"",rambutManual:k.rambutManual||"",suara:k.suara||"",gaya:k.gaya||"Photorealistic"}));
     localStorage.setItem(STORAGE_KEY,JSON.stringify({menu:menuAktif,fields,tokohList,tokohUtamaData,karakterClean,modeGV}));
   }catch(e){}
 }
@@ -1143,10 +1250,13 @@ function muatState(){
     const data=JSON.parse(raw);
     if(!data||typeof data!=="object") return;
     if(data.modeGV==="gambar"||data.modeGV==="video") modeGV=data.modeGV;
+    if(Array.isArray(data.tokohUtamaData)){ tokohUtamaData=data.tokohUtamaData.slice(0,3); }
+    else if(Array.isArray(data.tokohList)){ tokohUtamaData=data.tokohList.slice(0,3); }
     if(data.fields){
-      if(data.fields.jumlahTokoh){ $("jumlahTokoh").value=data.fields.jumlahTokoh; renderSekatTokoh(); }
+      if(data.fields.jumlahTokoh){ $("jumlahTokoh").value=data.fields.jumlahTokoh; }
+      renderSekatTokoh();
       if(Array.isArray(data.karakterClean)){
-        data.karakterClean.slice(0,6).forEach((k,i)=>{ karakterData[i].nama=k.nama||""; karakterData[i].usia=k.usia||""; karakterData[i].kostum=k.kostum||""; karakterData[i].suara=k.suara||""; karakterData[i].gaya=k.gaya||"Photorealistic"; });
+        data.karakterClean.slice(0,6).forEach((k,i)=>{ karakterData[i].nama=k.nama||""; karakterData[i].usia=k.usia||""; karakterData[i].kostum=k.kostum||""; karakterData[i].rambut=k.rambut||""; karakterData[i].rambutManual=k.rambutManual||""; karakterData[i].suara=k.suara||""; karakterData[i].gaya=k.gaya||"Photorealistic"; });
       }
       savedFieldIds.forEach(id=>{
         const el=$(id);
@@ -1154,10 +1264,11 @@ function muatState(){
         if(id==="format"){ if([...el.options].some(o=>o.value===data.fields[id])) el.value=data.fields[id]; }
         else el.value=data.fields[id];
       });
-      if($("jumlah").value) buatSekat();
+      if($("jumlah").value){ lewatiSimpanKarakter=true; buatSekat(); }
+      if($("sambunganScene")) $("ringkasanSebelumnya").style.display=$("sambunganScene").value==="sendiri"?"block":"none";
+    } else {
+      renderSekatTokoh();
     }
-    if(Array.isArray(data.tokohUtamaData)){ tokohUtamaData=data.tokohUtamaData.slice(0,3); }
-    else if(Array.isArray(data.tokohList)){ tokohUtamaData=data.tokohList.slice(0,3); }
     if(data.menu){
       const btn=[...document.querySelectorAll("nav button")].find(b=>b.textContent===data.menu);
       if(btn) pilihMenu(data.menu,btn);
